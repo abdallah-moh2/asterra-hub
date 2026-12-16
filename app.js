@@ -332,14 +332,26 @@ const dlBadge = r => {
   const t = d < 0 ? `متأخر ${-d} يوم` : d === 0 ? 'النهارده' : d === 1 ? 'بكرة' : fmtD(r.deadline);
   return `<span class="dl ${cls}">${t}</span>`;
 };
+const fmtMs = ms => ms ? new Date(ms).toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+const fmtDay = d => d ? pd(d).toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
 function card(r) {
   const t = TYPES[r.type] || TYPES.design, c = S.clients[r.clientId];
   const drag = isTeam() && S.canWrite;
+  const p = c ? +(c.pkg || {})[r.type] || 0 : 0, u = c ? usage(r.clientId, r.type) : 0;
+  const d = r.deadline ? dleft(r.deadline) : null;
+  const dlCls = r.stage === 'done' ? '' : d < 0 ? 'late' : d === 0 ? 'today' : '';
+  const dlTxt = !r.deadline ? 'مفيش ميعاد' : r.stage === 'done' ? fmtDay(r.deadline) : d < 0 ? `${fmtDay(r.deadline)} · متأخر ${-d} يوم` : d === 0 ? 'النهارده' : d === 1 ? 'بكرة' : fmtDay(r.deadline);
   return `<article class="card${isLate(r) ? ' late' : ''}" style="--tc:${t.c}" ${drag ? 'draggable="true"' : ''} data-open="${h(r.id)}" tabindex="0">
-   <div class="ct"><span class="type">${t.i} ${t.s}</span><span class="code">${h(r.code)}</span></div>
+   <div class="ct"><span class="type">${t.i} ${t.s}</span><i class="pri" style="--c:${PRI[r.priority]?.c || '#7c8db5'}" title="${PRI[r.priority]?.n || ''}"></i><small>${PRI[r.priority]?.n || ''}</small><span class="code">${h(r.code)}</span></div>
    <h4>${h(r.title)}</h4>
-   <div class="cl"><i class="dot" style="background:${OK_COLOR(c?.color)}"></i>${h(c?.name || 'بدون عميل')}</div>
-   <div class="cf">${dlBadge(r)}<i class="pri" style="--c:${PRI[r.priority]?.c || '#7c8db5'}" title="${PRI[r.priority]?.n || ''}"></i>${r.revisions ? `<span class="rev" title="جولات التعديل">↻ ${r.revisions}</span>` : ''}${(r.files || []).length ? `<span>ملفات ${r.files.length}</span>` : ''}<i class="av${r.assignee ? '' : ' none'}" title="${h(nm(r.assignee))}">${h(ini(r.assignee))}</i></div>
+   <div class="cbr"><i class="bl" style="background:${OK_COLOR(c?.color)}">${h((c?.name || '؟').replace(/^(عيادة|مركز|د\.)\s*/, '').trim()[0] || '؟')}</i><div><b>${h(c?.name || 'بدون عميل')}</b><small>${h(c?.specialty || '')}${p ? `${c?.specialty ? ' · ' : ''}الباقة ${u}/${p} ${t.s}` : ''}</small></div></div>
+   <dl class="cd">
+    <div><dt>التسليم</dt><dd class="${dlCls}">${dlTxt}</dd></div>
+    <div><dt>اتطلب</dt><dd>${fmtMs(r.createdAt) || '—'}</dd></div>
+    <div><dt>المسؤول</dt><dd>${r.assignee ? `<i class="av">${h(ini(r.assignee))}</i>${h(nm(r.assignee))}` : '<span class="none">محدش لسه</span>'}</dd></div>
+    <div><dt>استلمها</dt><dd>${r.assignee ? (fmtMs(r.assignedAt) || '—') : '—'}</dd></div>
+   </dl>
+   ${r.revisions || (r.files || []).length ? `<div class="cf">${r.revisions ? `<span class="rev" title="جولات التعديل">↻ ${r.revisions} تعديل</span>` : ''}${(r.files || []).length ? `<span>ملفات ${r.files.length}</span>` : ''}</div>` : ''}
   </article>`;
 }
 VIEWS.board = {
@@ -717,12 +729,13 @@ function reqForm(editId) {
       if (!cl) d.assignee = $('#rWho', m).value;
       e.target.disabled = true;
       if (r) {
+        if (!cl && d.assignee !== r.assignee) d.assignedAt = d.assignee ? Date.now() : null;
         const ok = await api.updReq(editId, { ...d, log: addLog(r, 'عدّل بيانات الطلب') });
         if (ok) { closeModal(); toast('اتحفظ', 'ok'); }
         e.target.disabled = false; return;
       }
       const now = Date.now();
-      const doc = { ...d, assignee: d.assignee || '', code: nextCode(), stage: 'new', createdBy: S.uid || '', createdAt: now, updatedAt: now, stageAt: now, doneAt: null, revisions: 0, files: [], checklist: m._aiChecklist || [], log: [{ by: S.uid || '', at: now, t: 'اتعمل الطلب' }] };
+      const doc = { ...d, assignee: d.assignee || '', assignedAt: d.assignee ? now : null, code: nextCode(), stage: 'new', createdBy: S.uid || '', createdAt: now, updatedAt: now, stageAt: now, doneAt: null, revisions: 0, files: [], checklist: m._aiChecklist || [], log: [{ by: S.uid || '', at: now, t: 'اتعمل الطلب' }] };
       const files = [...($('#rFiles', m)?.files || [])];
       const id = await api.addReq(doc);
       e.target.disabled = false;
@@ -848,7 +861,8 @@ function renderDrawer() {
     <div><small>ميعاد التسليم</small>${team && w ? `<input class="inp" type="date" id="dDl" value="${h(r.deadline || '')}">` : `<b>${fmtD(r.deadline)}</b>`}${r.stage !== 'done' && r.deadline ? dlBadge(r) : ''}</div>
     <div><small>الأولوية</small>${team && w ? `<select class="sel" id="dPri">${Object.entries(PRI).map(([k, p]) => `<option value="${k}" ${r.priority === k ? 'selected' : ''}>${p.n}</option>`).join('')}</select>` : `<b>${PRI[r.priority]?.n || ''}</b>`}</div>
     <div><small>جولات التعديل</small><b class="${revOver ? 'rev' : ''}">${r.revisions || 0} من ${freeRev()}</b></div>
-    <div><small>اتطلب</small><b>${ago(r.createdAt)}</b><small>${r.createdBy ? h(nm(r.createdBy)) : ''}</small></div>
+    <div><small>اتطلب</small><b>${fmtMs(r.createdAt)}</b><small>${ago(r.createdAt)}${r.createdBy ? ' · ' + h(nm(r.createdBy)) : ''}</small></div>
+    <div><small>استلمها المسؤول</small><b>${r.assignee && r.assignedAt ? fmtMs(r.assignedAt) : '—'}</b></div>
    </div>
    <div class="act">${team && wa ? `<a class="btn s" href="https://wa.me/${wa}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener">بلّغ العميل على واتساب</a>` : ''}${team && w && !r.assignee ? '<button class="btn s p" data-grab="' + h(r.id) + '">استلمها أنا</button>' : ''}${team && w && r.stage !== 'done' && r.stage !== 'client' ? '<button class="btn s" id="toClient">ابعت للعميل يراجع</button>' : ''}</div></div>
    <div class="dsec"><h3>البريف</h3>${r.brief ? `<div class="brief">${h(r.brief)}</div>` : '<p class="note">مفيش بريف مكتوب.</p>'}
@@ -871,7 +885,7 @@ document.addEventListener('click', async e => {
   if (op && !t.closest('[data-grab]') && !t.closest('#drawer') ) { openReq(op.dataset.open); return; }
   if (op && t.closest('.pop')) { openReq(op.dataset.open); return; }
   const g = t.closest('[data-grab]');
-  if (g) { e.stopPropagation(); const r = S.req[g.dataset.grab]; if (!r) return; const p = { assignee: S.uid, log: addLog(r, 'استلم الطلب') }; if (r.stage === 'new') { p.stage = 'brief'; p.stageAt = Date.now(); } api.updReq(r.id, p); toast('الطلب بقى عندك', 'ok'); return; }
+  if (g) { e.stopPropagation(); const r = S.req[g.dataset.grab]; if (!r) return; const p = { assignee: S.uid, assignedAt: Date.now(), log: addLog(r, 'استلم الطلب') }; if (r.stage === 'new') { p.stage = 'brief'; p.stageAt = Date.now(); } api.updReq(r.id, p); toast('الطلب بقى عندك', 'ok'); return; }
   if (t.closest('[data-new]') || t.id === 'newBtn') { reqForm(); return; }
   if (t.closest('[data-client]')) { clientForm(t.closest('[data-client]').dataset.client); return; }
   if (t.id === 'csv') { exportCsv(); return; }
@@ -917,7 +931,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => {
   const r = S.req[S.open]; if (!r || !e.target.closest('#drawer')) return;
   const t = e.target;
-  if (t.id === 'dWho') api.updReq(r.id, { assignee: t.value, log: addLog(r, t.value ? 'أسند الطلب لـ ' + nm(t.value) : 'شال المسؤول') });
+  if (t.id === 'dWho') api.updReq(r.id, { assignee: t.value, assignedAt: t.value ? Date.now() : null, log: addLog(r, t.value ? 'أسند الطلب لـ ' + nm(t.value) : 'شال المسؤول') });
   if (t.id === 'dDl') api.updReq(r.id, { deadline: t.value, log: addLog(r, 'غيّر ميعاد التسليم لـ ' + fmtD(t.value)) });
   if (t.id === 'dPri') api.updReq(r.id, { priority: t.value, log: addLog(r, 'غيّر الأولوية لـ ' + PRI[t.value].n) });
   if (t.dataset.ck != null) { const cl = r.checklist.map((x, i) => i === +t.dataset.ck ? { ...x, d: t.checked } : x); api.updReq(r.id, { checklist: cl }); }
