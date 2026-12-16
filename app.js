@@ -393,18 +393,78 @@ document.addEventListener('click', e => {
   if (on && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
 });
 
+/* ============ خلفية الفضاء المتحركة (صفحات التاسكات) ============ */
+const Space = (() => {
+  let c = null, x = null, W = 0, H = 0, stars = [], raf = 0, on = false, last = 0, shoot = null, nextShoot = 0;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const mk = any => ({ x: (Math.random() - .5) * W * 1.8, y: (Math.random() - .5) * H * 1.8, z: any ? Math.random() * W + 1 : W, tw: Math.random() * 6.28,
+    col: Math.random() < .16 ? (Math.random() < .5 ? '159,216,255' : '255,217,160') : '255,255,255' });
+  function size() {
+    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: Math.round(Math.min(450, W * H / 3200)) }, () => mk(true));
+  }
+  function nebula(t) {
+    x.fillStyle = '#04071a'; x.fillRect(0, 0, W, H);
+    for (const [bx, by, rgb, a] of [[.22, .3, '31,63,224', .42], [.8, .7, '0,184,240', .2], [.62, .15, '214,18,126', .13], [.1, .85, '90,60,220', .18]]) {
+      const px = (bx + Math.sin(t / 21000 + bx * 9) * .06) * W, py = (by + Math.cos(t / 27000 + by * 7) * .06) * H, r = Math.max(W, H) * .5;
+      const g = x.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+    }
+  }
+  function draw(t) {
+    const dt = Math.min(50, t - (last || t)); last = t;
+    nebula(t);
+    const cx = W / 2, cy = H / 2, sp = still.matches ? 0 : dt * .03, f = W * .35;
+    for (const s of stars) {
+      s.z -= sp;
+      let px = cx + s.x * f / s.z, py = cy + s.y * f / s.z;
+      if (s.z < 1 || px < -20 || px > W + 20 || py < -20 || py > H + 20) { Object.assign(s, mk(false)); continue; }
+      const k = 1 - s.z / W, r = k * 2.1 + .35, al = Math.min(1, k * 1.6 + .15) * (.72 + .28 * Math.sin(s.tw + t / 450));
+      x.fillStyle = `rgba(${s.col},${al})`; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
+    }
+    if (!still.matches) {
+      if (!shoot && t > nextShoot) { const a = Math.PI * (.15 + Math.random() * .2); shoot = { x: Math.random() * W * .7 + W * .3, y: Math.random() * H * .3, vx: -Math.cos(a), vy: Math.sin(a), t0: t }; }
+      if (shoot) {
+        const k = (t - shoot.t0) / 900;
+        if (k >= 1) { shoot = null; nextShoot = t + 6000 + Math.random() * 9000; }
+        else {
+          const d = k * Math.max(W, H) * .45, hx = shoot.x + shoot.vx * d, hy = shoot.y + shoot.vy * d, tl = 140;
+          const g = x.createLinearGradient(hx, hy, hx - shoot.vx * tl, hy - shoot.vy * tl);
+          g.addColorStop(0, `rgba(255,255,255,${1 - k})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+          x.strokeStyle = g; x.lineWidth = 2; x.beginPath(); x.moveTo(hx, hy); x.lineTo(hx - shoot.vx * tl, hy - shoot.vy * tl); x.stroke();
+        }
+      }
+    }
+  }
+  function loop(t) { if (!on) return; draw(t); if (!still.matches) raf = requestAnimationFrame(loop); }
+  function start() {
+    if (on) return;
+    c ||= $('#space'); if (!c) return;
+    x ||= c.getContext('2d'); if (!x) return;
+    on = true; c.hidden = false; size(); last = 0; nextShoot = performance.now() + 3000;
+    raf = requestAnimationFrame(loop);
+  }
+  function stop() { on = false; cancelAnimationFrame(raf); if (c) c.hidden = true; }
+  addEventListener('resize', () => { if (on) { size(); if (still.matches) draw(performance.now()); } });
+  document.addEventListener('visibilitychange', () => { if (!on) return; cancelAnimationFrame(raf); if (!document.hidden) { last = 0; raf = requestAnimationFrame(loop); } });
+  return { set(v) { document.body.classList.toggle('space', v); v ? start() : stop(); } };
+})();
+
 /* ============ التوجيه ============ */
 const VIEWS = {};
 function route(force) {
   const r = role();
   if (!S.ready) return;
   checkEvents(); renderSnd();
-  if (!r) { S.view = 'join'; renderNav(); renderJoin(); return; }
+  if (!r) { S.view = 'join'; Space.set(false); renderNav(); renderJoin(); return; }
   let v = location.hash.slice(1);
   const allowed = (NAV[r] || []).map(x => x[0]);
   if (!allowed.includes(v)) v = allowed[0];
   const changed = v !== S.view;
   S.view = v;
+  Space.set(['board', 'mine'].includes(v));
   renderNav();
   if (changed || force) put($('#vt'), VIEWS[v].tools());
   put($('#vb'), VIEWS[v].body());
