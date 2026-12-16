@@ -1103,7 +1103,7 @@ async function initSupabase(cfg) {
   const got = { r: false, m: false, c: false };
   const loadT = setTimeout(() => { if (!S.ready) { S.err = 'مش قادر أوصل للبيانات دلوقتي. اتأكد من النت وجرّب تاني.'; S.ready = true; route(true); } }, 10000);
   const ready = () => { if (got.r && got.m && got.c && !S.ready && S.authMode !== 'reset') { clearTimeout(loadT); S.ready = true; S.err = ''; route(true); } };
-  const onErr = e => { clearTimeout(loadT); S.err = 'حصلت مشكلة في الاتصال بالبيانات: ' + (e?.message || ''); S.ready = true; renderAll(); };
+  const onErr = e => { if (S.errShown) return; S.errShown = true; clearTimeout(loadT); S.err = /permission denied/i.test(e?.message || '') ? 'قاعدة البيانات ناقصها خطوة الصلاحيات (grant) في Supabase. شغّل كود الصلاحيات في SQL Editor واعمل ريفريش.' : 'حصلت مشكلة في الاتصال بالبيانات: ' + (e?.message || ''); S.ready = true; renderNav(); put($('#vb'), `<div class="join"><h2>مش قادر أوصل للبيانات</h2><p class="note">${h(S.err)}</p></div>`); };
   db.collection('members').onSnapshot(s => {
     S.members = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
     const me = S.members[S.uid];
