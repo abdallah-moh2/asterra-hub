@@ -620,32 +620,80 @@ async function exportCsv() {
 }
 
 /* ============ التقويم ============ */
+const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const WDAYS = ['السبت', 'الحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'];
+const calSel = () => S.calDay || today();
+const calSet = (day, mode) => {
+  S.calDay = day; if (mode) S.calMode = mode;
+  const a = document.activeElement, vb = $('#vb');
+  const key = a && vb.contains(a) ? (a.id ? '#' + a.id : a.name ? `[name="${a.name}"][value="${a.value}"]` : '') : '';
+  vb.innerHTML = VIEWS.calendar.body(); vb._p = null;
+  if (key) $(key, vb)?.focus();
+};
+const calShift = (day, unit, n) => {
+  const d = pd(day);
+  if (unit === 'day') d.setDate(d.getDate() + n);
+  else { const y = d.getFullYear() + (unit === 'year' ? n : 0), m = d.getMonth() + (unit === 'month' ? n : 0);
+    const last = new Date(y, m + 1, 0).getDate(); d.setFullYear(y, m, Math.min(d.getDate(), last)); }
+  return ymd(d);
+};
+const calChip = r => `<button class="chip${r.stage === 'done' ? ' done' : ''}" style="--tc:${TYPES[r.type]?.c}" data-open="${h(r.id)}" title="${h(r.title)} · ${h(S.clients[r.clientId]?.name || '')}">${h(r.title)}</button>`;
+function monthGrid(y, m, byDay, mini) {
+  const off = (new Date(y, m, 1).getDay() + 1) % 7, days = new Date(y, m + 1, 0).getDate(), sel = calSel(), cells = [];
+  for (let i = 0; i < off; i++) cells.push(`<div class="d out"></div>`);
+  for (let dd = 1; dd <= days; dd++) {
+    const k = y + '-' + pad(m + 1) + '-' + pad(dd), list = (byDay[k] || []).sort((a, b) => urg(a) - urg(b));
+    const late = list.some(isLate), cls = `d${k === today() ? ' now' : ''}${k === sel ? ' sel' : ''}${late ? ' bad' : ''}`;
+    if (mini) cells.push(`<button class="${cls}" data-calday="${k}" title="${list.length ? list.length + ' تسليم' : ''}">${dd}${list.length ? `<i style="background:${late ? 'var(--red)' : 'var(--blue)'}"></i>` : ''}</button>`);
+    else cells.push(`<div class="${cls}"><button class="dn" data-calday="${k}">${dd}</button>${list.slice(0, 4).map(calChip).join('')}${list.length > 4 ? `<button class="more" data-calday="${k}">+${list.length - 4} كمان</button>` : ''}</div>`);
+  }
+  return cells.join('');
+}
 VIEWS.calendar = {
-  tools: () => `<h1>تقويم التسليمات<small>كل طلب ظاهر في يوم ميعاد تسليمه.</small></h1>`,
+  tools: () => `<h1>تقويم التسليمات<small>اختار أي سنة أو شهر أو يوم، وشوف كل الطلبات اللي تسليمها فيه.</small></h1>`,
   body() {
-    const base = S.cal || new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-    const y = base.getFullYear(), m = base.getMonth();
-    const first = new Date(y, m, 1), off = (first.getDay() + 1) % 7; // الأسبوع يبدأ السبت
-    const start = new Date(y, m, 1 - off);
+    const mode = S.calMode || 'month', sel = calSel(), d = pd(sel), y = d.getFullYear(), m = d.getMonth();
     const list = visible().filter(r => r.deadline);
     const byDay = {}; list.forEach(r => (byDay[r.deadline] ||= []).push(r));
-    const cells = [];
-    for (let i = 0; i < 42; i++) {
-      const d = new Date(start); d.setDate(start.getDate() + i); const k = ymd(d);
-      if (i === 35 && d.getMonth() !== m) break;
-      cells.push(`<div class="d${d.getMonth() !== m ? ' out' : ''}${k === today() ? ' now' : ''}"><b>${d.getDate()}</b>${(byDay[k] || []).sort((a, b) => urg(a) - urg(b)).map(r =>
-        `<button class="chip${r.stage === 'done' ? ' done' : ''}" style="--tc:${TYPES[r.type]?.c}" data-open="${h(r.id)}" title="${h(r.title)}">${h(r.title)}</button>`).join('')}</div>`);
+    const years = new Set([new Date().getFullYear(), y]); list.forEach(r => years.add(+r.deadline.slice(0, 4)));
+    const ys = [...years].filter(Boolean); const y0 = Math.min(...ys) - 1, y1 = Math.max(...ys) + 3;
+    const unit = mode === 'year' ? 'year' : mode === 'day' ? 'day' : 'month';
+    const label = mode === 'year' ? `سنة ${y}` : mode === 'day' ? d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : `${MONTHS[m]} ${y}`;
+    const ctr = `<div class="calbar">
+      <div class="seg">${[['year', 'السنة كلها'], ['month', 'شهر'], ['day', 'يوم']].map(([k, n]) => `<label><input type="radio" name="calMode" value="${k}" ${mode === k ? 'checked' : ''}>${n}</label>`).join('')}</div>
+      <select class="sel" id="calY" aria-label="السنة">${Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i).map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      ${mode !== 'year' ? `<select class="sel" id="calM" aria-label="الشهر">${MONTHS.map((n, i) => `<option value="${i}" ${i === m ? 'selected' : ''}>${n}</option>`).join('')}</select>` : ''}
+      <input class="inp" type="date" id="calD" value="${sel}" aria-label="روح ليوم">
+      <span class="sp"></span>
+      <button class="btn" data-calstep="-1" aria-label="اللي قبل">→</button><button class="btn" data-caltoday="1">النهارده</button><button class="btn" data-calstep="1" aria-label="اللي بعد">←</button>
+     </div><h2 class="callabel">${label}</h2>`;
+    if (mode === 'year') {
+      return ctr + `<div class="yr">${MONTHS.map((n, mi) => {
+        const ml = list.filter(r => r.deadline.startsWith(y + '-' + pad(mi + 1)));
+        return `<section class="mm${y === new Date().getFullYear() && mi === new Date().getMonth() ? ' cur' : ''}"><header><button data-calmonth="${y}-${pad(mi + 1)}-01">${n}</button><small>${ml.length ? `${ml.length} تسليم${ml.filter(isLate).length ? ` · <b class="rev">${ml.filter(isLate).length} متأخر</b>` : ''}` : 'فاضي'}</small></header>
+          <div class="mg">${['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'].map(w => `<span>${w}</span>`).join('')}${monthGrid(y, mi, byDay, true)}</div></section>`;
+      }).join('')}</div>`;
     }
-    return `<div class="vt" style="margin:0 0 12px"><h2 style="margin-inline-end:auto">${first.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })}</h2>
-      <button class="btn" data-cal="-1">الشهر اللي فات</button><button class="btn" data-cal="0">النهارده</button><button class="btn" data-cal="1">الشهر الجاي</button></div>
-      <div class="cal">${['السبت', 'الحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'].map(d => `<div class="dh">${d}</div>`).join('')}${cells.join('')}</div>`;
+    if (mode === 'day') {
+      const l = (byDay[sel] || []).sort((a, b) => urg(a) - urg(b));
+      return ctr + (l.length ? `<div class="rows">${l.map(r => row(r)).join('')}</div>` : '<p class="empty">مفيش تسليمات في اليوم ده.</p>');
+    }
+    return ctr + `<div class="cal">${WDAYS.map(w => `<div class="dh">${w}</div>`).join('')}${monthGrid(y, m, byDay, false)}</div>`;
   }
 };
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.name === 'calMode') calSet(calSel(), t.value);
+  else if (t.id === 'calY') { const d = pd(calSel()); calSet(calShift(calSel(), 'year', +t.value - d.getFullYear())); }
+  else if (t.id === 'calM') { const d = pd(calSel()); calSet(calShift(calSel(), 'month', +t.value - d.getMonth())); }
+  else if (t.id === 'calD' && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) calSet(t.value, S.calMode === 'year' ? 'day' : S.calMode);
+});
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-cal]'); if (!b) return;
-  const n = +b.dataset.cal, base = S.cal || new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-  S.cal = n === 0 ? null : new Date(base.getFullYear(), base.getMonth() + n, 1);
-  put($('#vb'), VIEWS.calendar.body());
+  const t = e.target;
+  const st = t.closest('[data-calstep]'); if (st) { calSet(calShift(calSel(), S.calMode === 'year' ? 'year' : S.calMode === 'day' ? 'day' : 'month', +st.dataset.calstep)); return; }
+  if (t.closest('[data-caltoday]')) { calSet(today()); return; }
+  const dy = t.closest('[data-calday]'); if (dy) { calSet(dy.dataset.calday, 'day'); return; }
+  const mo = t.closest('[data-calmonth]'); if (mo) calSet(mo.dataset.calmonth, 'month');
 });
 
 /* ============ لوحة التحكم ============ */

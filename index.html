@@ -163,6 +163,28 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .cal .d>b{font:600 13px "Readex Pro";color:var(--mut)}
 .chip{font-size:12px;border-radius:6px;padding:3px 6px;background:var(--bg2);border-inline-start:3px solid var(--tc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-top:0;border-bottom:0;border-inline-end:0;text-align:start;width:100%}
 .chip.done{text-decoration:line-through;opacity:.6}
+.calbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.calbar .sp{flex:1}
+.callabel{font-size:22px;margin:0 0 12px}
+.cal .d.sel{outline:2px solid var(--cyan)}
+.cal .d.bad>.dn{color:var(--red)}
+.dn{border:0;background:none;font:600 13px "Readex Pro";color:var(--mut);text-align:start;padding:2px 4px;border-radius:6px;cursor:pointer;justify-self:start}
+.dn:hover{background:var(--bg2);color:var(--ink)}
+.more{border:0;background:none;color:var(--blue);font-size:12px;text-align:start;padding:2px 4px;cursor:pointer}
+.yr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.mm{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.mm.cur{border:2px solid var(--blue)}
+.mm header{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.mm header button{border:0;background:none;font:700 17px "Readex Pro";color:var(--ink);padding:4px 0;cursor:pointer}
+.mm header small{color:var(--mut);font-size:12.5px;margin-inline-start:auto}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.mg>span{font-size:11px;color:var(--mut);padding:2px 0}
+.mg .d{min-height:0;border:0;background:none;border-radius:8px;padding:5px 0 7px;font:500 12.5px "IBM Plex Sans Arabic";color:var(--ink);position:relative;cursor:pointer}
+.mg .d:hover{background:var(--bg2)}
+.mg .d.now{background:var(--blue);color:#fff}
+.mg .d.sel{outline:2px solid var(--cyan)}
+.mg .d i{position:absolute;bottom:2px;left:50%;width:5px;height:5px;border-radius:50%;transform:translateX(-50%)}
+.mg .d.out{cursor:default}
 @media(max-width:700px){.cal .d{min-height:70px}.chip{font-size:0;height:8px;padding:0;background:var(--tc)}}
 </style>
 
