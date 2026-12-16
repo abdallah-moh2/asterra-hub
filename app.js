@@ -199,8 +199,8 @@ function nextCode() {
 
 /* ============ القائمة العلوية ============ */
 const NAV = {
-  manager: [['dashboard', 'لوحة التحكم'], ['board', 'البورد'], ['mine', 'مهامي'], ['list', 'كل الطلبات'], ['calendar', 'التقويم'], ['clients', 'العملاء والباقات'], ['team', 'الفريق والإعدادات']],
-  team: [['board', 'البورد'], ['mine', 'مهامي'], ['list', 'كل الطلبات'], ['calendar', 'التقويم']],
+  manager: [['dashboard', 'لوحة التحكم'], ['board', 'البورد'], ['mine', 'مهامي'], ['list', 'كل الطلبات'], ['calendar', 'التقويم'], ['content', 'استوديو المحتوى'], ['clients', 'العملاء والباقات'], ['team', 'الفريق والإعدادات']],
+  team: [['board', 'البورد'], ['mine', 'مهامي'], ['list', 'كل الطلبات'], ['calendar', 'التقويم'], ['content', 'استوديو المحتوى']],
   client: [['portal', 'طلباتي'], ['calendar', 'المواعيد']]
 };
 function renderNav() {
@@ -467,7 +467,8 @@ function route(force) {
   Space.set(['board', 'mine'].includes(v));
   renderNav();
   if (changed || force) put($('#vt'), VIEWS[v].tools());
-  put($('#vb'), VIEWS[v].body());
+  if (VIEWS[v].own) { if (changed || !$('#stu')) $('#vb').innerHTML = VIEWS[v].body(); VIEWS[v].mount(); }
+  else put($('#vb'), VIEWS[v].body());
   if (changed) window.scrollTo(0, 0);
 }
 addEventListener('hashchange', () => route());
@@ -477,7 +478,8 @@ function renderAll() {
   if (S.view === 'join' && role()) { route(true); return; }
   if (S.view === 'join') { renderNav(); renderJoin(); return; }
   renderNav();
-  if (VIEWS[S.view]) { put($('#vt'), VIEWS[S.view].tools()); put($('#vb'), VIEWS[S.view].body()); }
+  if (VIEWS[S.view]?.own) studioRender();
+  else if (VIEWS[S.view]) { put($('#vt'), VIEWS[S.view].tools()); put($('#vb'), VIEWS[S.view].body()); }
   if (S.open) renderDrawer();
 }
 
@@ -497,7 +499,7 @@ document.addEventListener('change', e => {
   S.f[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   put($('#vb'), VIEWS[S.view].body());
 });
-$('#q').addEventListener('input', e => { S.f.q = e.target.value.trim(); if (VIEWS[S.view]) put($('#vb'), VIEWS[S.view].body()); });
+$('#q').addEventListener('input', e => { S.f.q = e.target.value.trim(); if (VIEWS[S.view] && !VIEWS[S.view].own) put($('#vb'), VIEWS[S.view].body()); });
 function applyF(list) {
   const f = S.f, q = f.q.toLowerCase();
   return list.filter(r => (!f.client || r.clientId === f.client) && (!f.type || r.type === f.type) && (!f.pri || r.priority === f.pri)
@@ -1201,6 +1203,17 @@ function startDemo() {
   S.members = { me: { kind: 'manager', status: 'active', title: 'مدير الحسابات' }, t1: { kind: 'team', status: 'active', title: 'مصممة' }, t2: { kind: 'team', status: 'active', title: 'مونتير' }, t3: { kind: 'team', status: 'active', title: 'كاتبة محتوى' }, p1: { kind: 'client', status: 'pending', clientHint: 'مركز سمايل', at: Date.now() - 36e5 } };
   S.names = { me: 'إنت', t1: 'سارة — مصممة', t2: 'كريم — مونتير', t3: 'منى — كاتبة', p1: 'حساب عميل جديد' };
   S.demoC = { r1003: [{ id: 'x', by: 't1', at: Date.now() - 5e6, text: 'رفعت 4 سلايدز، مستنيين رأيكم.', internal: false }] };
+  {
+    const nx = new Date(); nx.setMonth(nx.getMonth() + 1);
+    const mo = nx.getFullYear() + '-' + pad(nx.getMonth() + 1);
+    memDb.doc('plans/pdemo').set({ clientId: 'c_hala', month: mo, template: 'cosmic', createdAt: Date.now(), updatedAt: Date.now(), by: 'me' });
+    [['reel', 3, '3 غلطات بتعمليها في روتين البشرة بالليل', 'ready', [['hook', 'بتغسلي وشك بمية سخنة؟ استني!'], ['scenes', 'مشهد 1: الدكتورة قدام المراية\nمشهد 2: الغلطة الأولى بالنص على الشاشة\nمشهد 3: الحل الصح'], ['cta', 'احجزي استشارتك على واتساب']], 'روتينك الليلي ممكن يكون هو السبب في جفاف بشرتك! الدكتورة هالة بتقولك على 3 غلطات منتشرة وإزاي تتجنبيها.', '#عناية_بالبشرة #جلدية #روتين_ليلي'],
+     ['post', 6, 'الفرق بين الإكزيما والصدفية', 'writing', [['onscreen', 'إكزيما ولا صدفية؟ اعرفي الفرق'], ['cta', 'احجز كشف']], '', '#جلدية'],
+     ['carousel', 10, 'عرض جلسات الليزر', 'idea', [['onscreen', 'خصم 30% على باكدج الليزر'], ['offer', 'العرض لحد آخر الشهر · 6 جلسات'], ['cta', 'احجزي مكانك']], '', ''],
+     ['story', 14, 'سؤال وجواب مع الدكتورة', 'idea', [['onscreen', 'اسأل الدكتورة أي سؤال عن بشرتك']], '', ''],
+     ['reel', 18, 'يوم في العيادة', 'approved', [['hook', 'تعالوا نوريكم بيحصل إيه جوه العيادة'], ['scenes', 'استقبال · غرفة الكشف · جهاز الليزر · الفريق'], ['cta', 'احجز على واتساب']], 'جولة سريعة جوه عيادتنا 💙', '#عيادة_د_هالة']
+    ].forEach(([f, d, t, st, bl, cap, tags], k) => memDb.doc('plans/pdemo/items/d' + k).set({ date: mo + '-' + pad(d), platform: PLATFORMS[0], format: f, title: t, blocks: bl.map(([kk, tt]) => ({ k: kk, t: tt })), caption: cap, tags, refs: [], status: st, at: k, by: 'me' }));
+  }
   S.ready = true; route(true);
 }
 async function refreshNames() {
@@ -1212,6 +1225,316 @@ async function refreshNames() {
   need.forEach(id => S.names[id] = '');
   try { const ps = await user.profiles(need); for (const id of need) S.names[id] = ps?.[id]?.name || ''; renderAll(); } catch {}
 }
+/* ============ استوديو المحتوى ============ */
+const FORMATS = { post: { n: 'بوست', r: '4 / 5' }, carousel: { n: 'كاروسيل', r: '4 / 5' }, reel: { n: 'ريل', r: '9 / 16' }, story: { n: 'ستوري', r: '9 / 16' }, occasion: { n: 'مناسبة / عرض', r: '1 / 1' } };
+const PLATFORMS = ['انستجرام + فيسبوك', 'انستجرام', 'فيسبوك', 'تيك توك', 'لينكدإن', 'يوتيوب'];
+const PSTATUS = { idea: { n: 'فكرة', c: '#7c8db5' }, writing: { n: 'بيتكتب', c: '#8b5cf6' }, ready: { n: 'جاهز', c: '#1f3fe0' }, approved: { n: 'العميل وافق', c: '#12a150' } };
+const BLOCKS = {
+  hook: { n: 'Hook · أول 3 ثواني', ph: 'الجملة اللي تشد من أول لحظة' },
+  onscreen: { n: 'النص على التصميم', ph: 'العنوان والكلام اللي هيظهر على البوست' },
+  scenes: { n: 'المشاهد / السكريبت', ph: 'مشهد 1: …\nمشهد 2: …' },
+  cta: { n: 'CTA', ph: 'مثلاً: احجز على واتساب' },
+  offer: { n: 'العرض / السعر', ph: 'تفاصيل العرض ومدته' },
+  note: { n: 'ملاحظة للمصمم', ph: 'ألوان، ستايل، حاجة ممنوعة…' }
+};
+const TPLS = { cosmic: 'كوني', clean: 'نظيف', bold: 'جريء' };
+const QUICK = { post: ['onscreen', 'cta'], carousel: ['onscreen', 'cta'], reel: ['hook', 'scenes', 'cta'], story: ['onscreen'], occasion: ['onscreen', 'offer', 'cta'] };
+const ST = { plans: {}, pid: '', items: {}, sel: '', unsubP: null, unsubI: null, saveT: {}, pend: {} };
+
+/* مخزن في الذاكرة لوضع العرض */
+const memDb = (() => {
+  const data = new Map(), subs = new Map();
+  const colOf = p => p.split('/').slice(0, -1).join('/'), idOf = p => p.split('/').pop();
+  const fire = c => { for (const f of subs.get(c) || []) setTimeout(f, 0); };
+  const snapOf = c => { const docs = [...data].filter(([p]) => colOf(p) === c).map(([p, d]) => ({ id: idOf(p), exists: true, data: () => d, metadata: { fromCache: false } })); return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false } }; };
+  const doc = p => ({ id: idOf(p), path: p,
+    set: async d => { data.set(p, JSON.parse(JSON.stringify(d))); fire(colOf(p)); },
+    update: async u => { data.set(p, { ...(data.get(p) || {}), ...JSON.parse(JSON.stringify(u)) }); fire(colOf(p)); },
+    delete: async () => { data.delete(p); fire(colOf(p)); } });
+  const collection = c => ({ path: c, doc: id => doc(c + '/' + (id || genId())),
+    onSnapshot(next) { const f = () => next(snapOf(c)); if (!subs.has(c)) subs.set(c, new Set()); subs.get(c).add(f); setTimeout(f, 0); return () => subs.get(c).delete(f); } });
+  return { doc, collection };
+})();
+const store = () => db || memDb;
+const sSet = (p, d) => enq('s:' + p, () => store().doc(p).set(d).then(() => true));
+const sUpd = (p, u) => enq('s:' + p, () => store().doc(p).update(u).then(() => true));
+const sDel = p => enq('s:' + p, () => store().doc(p).delete().then(() => true));
+const itemPath = id => `plans/${ST.pid}/items/${id}`;
+const sortedItems = () => Object.values(ST.items).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.at || 0) - (b.at || 0));
+const planLabel = p => `${S.clients[p.clientId]?.name || 'عميل'} · ${MONTHS[+p.month.slice(5) - 1]} ${p.month.slice(0, 4)}`;
+const refUrl = r => /^(https:\/\/|blob:)/.test(r.url || '') ? r.url : '';
+const monthDays = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
+const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><path d="M20 7.5 32 32h-6.2L20 19.4 14.2 32H8z" fill="#1f3fe0"/><circle cx="20" cy="27.6" r="2.7" fill="#00b8f0"/></svg>`;
+
+function studioMount() {
+  if (!ST.unsubP) {
+    ST.unsubP = store().collection('plans').onSnapshot(s => {
+      ST.plans = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
+      if (!ST.pid || !ST.plans[ST.pid]) {
+        const cur = today().slice(0, 7);
+        const list = Object.entries(ST.plans).sort((a, b) => (a[1].month === cur ? -1 : 0) - (b[1].month === cur ? -1 : 0) || (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+        pickPlan(list[0]?.[0] || '');
+      } else studioRender();
+    }, e => toast(errMsg(e), 'err'));
+  }
+  studioRender();
+}
+function pickPlan(pid) {
+  ST.unsubI?.(); ST.unsubI = null; ST.pid = pid; ST.items = {}; ST.sel = '';
+  if (pid) ST.unsubI = store().collection('plans/' + pid + '/items').onSnapshot(s => {
+    const next = {};
+    s.docs.forEach(d => { next[d.id] = ST.saveT[d.id] && ST.items[d.id] ? ST.items[d.id] : { id: d.id, ...d.data() }; });
+    ST.items = next;
+    if (!ST.sel || !ST.items[ST.sel]) ST.sel = sortedItems()[0]?.id || '';
+    studioRender();
+  }, e => toast(errMsg(e), 'err'));
+  studioRender();
+}
+function saveItem(id, patch, now) {
+  if (!ST.items[id]) return;
+  ST.items[id] = { ...ST.items[id], ...patch };
+  ST.pend[id] = { ...(ST.pend[id] || {}), ...patch };
+  clearTimeout(ST.saveT[id]);
+  const go = async () => { const p = ST.pend[id]; delete ST.pend[id]; delete ST.saveT[id]; if (p) await sUpd(itemPath(id), p); };
+  if (now) go(); else ST.saveT[id] = setTimeout(go, 600);
+}
+
+/* ---------- السلايد (نفس الشكل في المحرر وفي الـ PDF) ---------- */
+function slideHtml(it, plan, i, n) {
+  const f = FORMATS[it.format] || FORMATS.post, c = S.clients[plan.clientId], d = it.date ? pd(it.date) : null;
+  const img = (it.refs || []).find(r => /^image\//.test(r.type || '') && refUrl(r));
+  const hook = (it.blocks || []).find(b => (b.k === 'hook' || b.k === 'onscreen') && b.t?.trim())?.t || it.title || 'فكرة البوست';
+  const blocks = (it.blocks || []).filter(b => b.t?.trim() && BLOCKS[b.k]);
+  const links = (it.refs || []).filter(r => !/^image\//.test(r.type || ''));
+  return `<section class="sl t-${plan.template || 'cosmic'}"><div class="sl-in">
+    <div class="sl-info">
+      <div class="sl-date"><b>${d ? d.getDate() : '—'}</b><span>${d ? d.toLocaleDateString('ar-EG', { weekday: 'long' }) : ''}<br>${d ? MONTHS[d.getMonth()] + ' ' + d.getFullYear() : ''}</span><em>${n ? `${i + 1}/${n}` : ''}</em></div>
+      <div class="sl-chips"><span>${h(it.platform || '')}</span><span>${f.n}</span><span class="st" style="--sc:${PSTATUS[it.status]?.c || '#7c8db5'}">${PSTATUS[it.status]?.n || ''}</span></div>
+      <h3>${h(it.title || 'من غير عنوان')}</h3>
+      <div class="sl-blocks">${blocks.map(b => `<div><small>${BLOCKS[b.k].n}</small><p>${h(b.t)}</p></div>`).join('')}</div>
+      ${it.caption?.trim() ? `<div class="sl-cap"><small>الكابشن</small><p>${h(it.caption)}</p>${it.tags ? `<em>${h(it.tags)}</em>` : ''}</div>` : (it.tags ? `<div class="sl-cap"><em>${h(it.tags)}</em></div>` : '')}
+      ${links.length ? `<div class="sl-links"><small>ريفرنس</small>${links.slice(0, 3).map(r => `<span>${h(r.note || r.name || r.url).slice(0, 60)}</span>`).join('')}</div>` : ''}
+    </div>
+    <div class="sl-visw"><div class="sl-vis" style="aspect-ratio:${f.r}">${img ? `<img src="${h(refUrl(img))}" alt="">` : '<i class="sl-ph"></i>'}<div class="sl-hook">${h(hook)}</div><span class="sl-fmt">${f.n}</span></div>
+      ${(it.refs || []).filter(r => /^image\//.test(r.type || '') && refUrl(r)).length > 1 ? `<div class="sl-thumbs">${it.refs.filter(r => /^image\//.test(r.type || '') && refUrl(r)).slice(1, 5).map(r => `<img src="${h(refUrl(r))}" alt="">`).join('')}</div>` : ''}</div>
+  </div><footer class="sl-foot"><span class="sl-logo">${LOGO}</span><b>ASTERRA</b><span>${h(c?.name || '')}</span><span>خطة محتوى ${MONTHS[+plan.month.slice(5) - 1]} ${plan.month.slice(0, 4)}</span></footer></section>`;
+}
+function coverHtml(plan, items) {
+  const c = S.clients[plan.clientId], cnt = {};
+  items.forEach(it => cnt[it.format] = (cnt[it.format] || 0) + 1);
+  return `<section class="sl t-${plan.template || 'cosmic'} sl-cover"><div class="sl-cv">
+    <span class="sl-logo big">${LOGO}</span><small>ASTERRA ADS · خطة المحتوى</small>
+    <h1>${MONTHS[+plan.month.slice(5) - 1]} <span>${plan.month.slice(0, 4)}</span></h1>
+    <h2>${h(c?.name || '')}</h2><p>${h(c?.specialty || '')}</p>
+    <div class="sl-cnt">${Object.entries(cnt).map(([k, v]) => `<div><b>${v}</b><span>${FORMATS[k]?.n || k}</span></div>`).join('')}<div><b>${items.length}</b><span>إجمالي</span></div></div>
+  </div></section>`;
+}
+function calSlideHtml(plan, items) {
+  const y = +plan.month.slice(0, 4), m = +plan.month.slice(5) - 1, off = (new Date(y, m, 1).getDay() + 1) % 7, days = monthDays(plan.month);
+  const by = {}; items.forEach(it => it.date && (by[it.date] ||= []).push(it));
+  const cells = Array.from({ length: off }, () => '<div class="o"></div>');
+  for (let dd = 1; dd <= days; dd++) {
+    const k = plan.month + '-' + pad(dd);
+    cells.push(`<div><b>${dd}</b>${(by[k] || []).map(it => `<span class="f-${it.format}">${FORMATS[it.format]?.n || ''} · ${h((it.title || '').slice(0, 48))}</span>`).join('')}</div>`);
+  }
+  return `<section class="sl t-${plan.template || 'cosmic'} sl-calp"><div class="sl-cal-h"><h2>تقويم ${MONTHS[m]} ${y}</h2><div class="sl-leg">${Object.entries(FORMATS).map(([k, f]) => `<span class="f-${k}">${f.n}</span>`).join('')}</div></div>
+   <div class="sl-cal">${WDAYS.map(w => `<i>${w}</i>`).join('')}${cells.join('')}</div>
+   <footer class="sl-foot"><span class="sl-logo">${LOGO}</span><b>ASTERRA</b><span>${h(S.clients[plan.clientId]?.name || '')}</span></footer></section>`;
+}
+const endHtml = plan => `<section class="sl t-${plan.template || 'cosmic'} sl-cover"><div class="sl-cv"><span class="sl-logo big">${LOGO}</span>
+  <h1 style="font-size:6cqw">جاهزين نبدأ؟</h1><p>راجعوا الخطة، وابعتولنا موافقتكم أو ملاحظاتكم على أي بوست.</p>
+  <div class="sl-contact"><span>واتساب: 2668 466 120 20+</span><span>astrraadvertising@gmail.com</span><span>انستجرام: asterra.adv@</span></div></div></section>`;
+
+/* ---------- واجهة الاستوديو ---------- */
+VIEWS.content = {
+  own: true,
+  tools: () => `<h1>استوديو المحتوى<small>خطة المحتوى الشهرية لكل عميل: سلايد لكل بوست، وبتطلع PDF جاهزة تتبعت للعميل.</small></h1>`,
+  body: () => `<div id="stu"><div id="stuBar" data-put></div><div class="stu-main"><aside id="stuThumbs"></aside><div id="stuStage"></div><div id="stuProps" data-put></div></div></div>`,
+  mount: studioMount
+};
+const putF = (el, html, force) => {
+  if (!force) return put(el, html);
+  const a = document.activeElement;
+  const key = a && el.contains(a) ? (a.dataset.fld ? `[data-fld="${a.dataset.fld}"]` : a.dataset.blk != null ? `[data-blk="${a.dataset.blk}"]` : a.id ? '#' + a.id : '') : '';
+  el.innerHTML = html; el._p = null;
+  if (key) $(key, el)?.focus();
+};
+function studioRender(force) {
+  if (S.view !== 'content' || !$('#stu')) return;
+  const plan = ST.plans[ST.pid], items = sortedItems(), it = ST.items[ST.sel];
+  const plans = Object.entries(ST.plans).sort((a, b) => b[1].month.localeCompare(a[1].month));
+  putF($('#stuBar'), `<div class="stbar">
+    ${plans.length ? `<select class="sel" id="stPlan" aria-label="الخطة">${plans.map(([id, p]) => `<option value="${h(id)}" ${id === ST.pid ? 'selected' : ''}>${h(planLabel(p))}</option>`).join('')}</select>` : ''}
+    <button class="btn" data-stu="newplan">+ خطة جديدة</button>
+    ${plan ? `<div class="tpls" role="group" aria-label="القالب">${Object.entries(TPLS).map(([k, n]) => `<button class="tpl t-${k}${(plan.template || 'cosmic') === k ? ' on' : ''}" data-tpl="${k}" aria-pressed="${(plan.template || 'cosmic') === k}"><i></i>${n}</button>`).join('')}</div>
+    <span class="sp"></span>${role() === 'manager' ? '<button class="btn r s" data-stu="delplan">مسح الخطة</button>' : ''}<button class="btn p" data-stu="pdf">تصدير الخطة PDF</button>` : ''}</div>
+    ${plan ? `<div class="quick"><span>ضيف بضغطة:</span>${Object.keys(QUICK).map(k => `<button class="qb" data-quick="${k}">+ ${FORMATS[k].n}</button>`).join('')}<span class="note">${items.length} بوست في الخطة</span></div>` : ''}`, force);
+  if (!plan) {
+    $('#stuThumbs').innerHTML = ''; $('#stuProps').innerHTML = '';
+    $('#stuStage').innerHTML = `<div class="join"><h2>ابدأ أول خطة محتوى</h2><p class="note">اختار العميل والشهر، والسيستم يجهزلك الشهر كله من باقة العميل في ثانية. بعدها كل كريتور يملا البوستات بتاعته.</p><button class="btn p" data-stu="newplan">+ خطة جديدة</button></div>`;
+    return;
+  }
+  $('#stuThumbs').innerHTML = items.length ? items.map((x, i) => `<button class="th${x.id === ST.sel ? ' on' : ''}" data-item="${h(x.id)}"><span class="th-n">${i + 1}</span><span class="th-d">${x.date ? pd(x.date).getDate() : '—'}<small>${x.date ? pd(x.date).toLocaleDateString('ar-EG', { weekday: 'short' }) : ''}</small></span><span class="th-b"><b>${h(x.title || 'من غير عنوان')}</b><small>${FORMATS[x.format]?.n || ''} · <i style="color:${PSTATUS[x.status]?.c}">${PSTATUS[x.status]?.n || ''}</i></small></span></button>`).join('')
+    : '<p class="empty">الخطة فاضية. استخدم أزرار «ضيف بضغطة» فوق.</p>';
+  $('#stuStage').innerHTML = it ? slideHtml(it, plan, items.indexOf(it), items.length) : coverHtml(plan, items);
+  putF($('#stuProps'), it ? propsHtml(it, items.indexOf(it), items.length) : '<p class="empty">اختار بوست من القايمة علشان تعدّله.</p>', force);
+}
+function propsHtml(it, i, n) {
+  const req = it.reqId && S.req[it.reqId];
+  return `<div class="pp">
+   <div class="pph"><b>بوست ${i + 1} من ${n}</b><button class="btn s r" data-stu="delitem">مسح</button></div>
+   <div class="pg"><label class="f"><span>التاريخ</span><input class="inp" type="date" data-fld="date" value="${h(it.date || '')}"></label>
+    <label class="f"><span>المنصة</span><select class="sel" data-fld="platform">${PLATFORMS.map(p => `<option ${it.platform === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
+    <label class="f"><span>الشكل</span><select class="sel" data-fld="format">${Object.entries(FORMATS).map(([k, f]) => `<option value="${k}" ${it.format === k ? 'selected' : ''}>${f.n}</option>`).join('')}</select></label></div>
+   <div class="seg pst">${Object.entries(PSTATUS).map(([k, s]) => `<label style="--sc:${s.c}"><input type="radio" name="pst" value="${k}" ${it.status === k ? 'checked' : ''}>${s.n}</label>`).join('')}</div>
+   <label class="f"><span>الفكرة / العنوان</span><input class="inp" data-fld="title" value="${h(it.title || '')}" placeholder="مثلاً: 3 أسباب لتساقط الشعر في الشتا"></label>
+   <div class="blks">${(it.blocks || []).map((b, j) => BLOCKS[b.k] ? `<div class="blk"><header><b>${BLOCKS[b.k].n}</b><button class="x2" data-blkdel="${j}" aria-label="شيل المربع">×</button></header><textarea class="inp" data-blk="${j}" placeholder="${h(BLOCKS[b.k].ph)}">${h(b.t || '')}</textarea></div>` : '').join('')}</div>
+   <div class="addblk"><span>ضيف مربع:</span>${Object.entries(BLOCKS).map(([k, b]) => `<button class="qb" data-addblk="${k}">+ ${b.n.split(' ·')[0]}</button>`).join('')}</div>
+   <label class="f"><span>الكابشن</span><textarea class="inp" data-fld="caption" style="min-height:110px" placeholder="الكابشن زي ما هيتنشر">${h(it.caption || '')}</textarea></label>
+   <label class="f"><span>هاشتاجات</span><input class="inp" data-fld="tags" value="${h(it.tags || '')}" placeholder="#عيادة #عناية_بالبشرة"></label>
+   <div class="refs"><span class="f"><span>الريفرنس</span></span>
+    <div class="files">${(it.refs || []).map((r, j) => `<div class="file">${/^image\//.test(r.type || '') && refUrl(r) ? `<a href="${h(refUrl(r))}" target="_blank" rel="noopener"><img src="${h(refUrl(r))}" alt=""></a>` : `<a href="${h(safeUrl(r.url) || '#')}" target="_blank" rel="noopener"><span class="ph">لينك</span></a>`}<span title="${h(r.note || r.name || r.url)}">${h(r.note || r.name || r.url)}</span><button class="del" data-refdel="${j}" aria-label="مسح">×</button></div>`).join('')}
+     <label class="upl"><input type="file" multiple accept="image/*,video/*" data-refup="1">+ صورة / فيديو</label></div>
+    <form class="reff" id="refF"><input class="inp" id="refU" dir="ltr" placeholder="https://… لينك ريل أو بوست مرجعي"><input class="inp" id="refN" placeholder="ملاحظة (اختياري)"><button class="btn s">ضيف لينك</button></form></div>
+   <div class="pph">${req ? `<button class="btn s" data-open="${h(req.id)}">مربوط بطلب ${h(req.code)} · ${h(SN[req.stage]?.n || '')}</button>` : '<button class="btn s p" data-stu="toreq">حوّله لطلب تنفيذ للفريق</button>'}</div>
+  </div>`;
+}
+
+/* ---------- خطة جديدة ---------- */
+function newPlanForm() {
+  const cs = Object.entries(S.clients).filter(([, c]) => c.active !== false);
+  if (!cs.length) return toast('ضيف عميل الأول من «العملاء والباقات»', 'warn');
+  const nm1 = new Date(); nm1.setMonth(nm1.getMonth() + 1);
+  const def = nm1.getFullYear() + '-' + pad(nm1.getMonth() + 1);
+  modal('خطة محتوى جديدة', `
+   <div class="fg"><div class="f"><label for="npC">العميل</label><select class="sel" id="npC">${cs.map(([id, c]) => `<option value="${h(id)}">${h(c.name)}</option>`).join('')}</select></div>
+   <div class="f"><label for="npM">الشهر</label><input class="inp" type="month" id="npM" value="${def}"></div></div>
+   <div class="f"><span>القالب</span><div class="tpls big">${Object.entries(TPLS).map(([k, n], i) => `<label class="tpl t-${k}"><input type="radio" name="npT" value="${k}" ${i ? '' : 'checked'}><i></i>${n}</label>`).join('')}</div></div>
+   <label class="chk"><input type="checkbox" id="npFill" checked> جهّز الشهر من باقة العميل <span class="note" id="npHint"></span></label>`,
+    ['<button class="btn" data-close>إلغاء</button>', '<button class="btn p" id="npGo">اعمل الخطة</button>'], m => {
+      const hint = () => { const c = S.clients[$('#npC', m).value], p = c?.pkg || {}; $('#npHint', m).textContent = `(${+p.design || 0} بوست + ${+p.reel || 0} ريل)`; };
+      hint(); $('#npC', m).onchange = hint;
+      $('#npGo', m).onclick = async e => {
+        const clientId = $('#npC', m).value, month = $('#npM', m).value;
+        if (!/^\d{4}-\d{2}$/.test(month)) return toast('اختار الشهر', 'err');
+        const dup = Object.entries(ST.plans).find(([, p]) => p.clientId === clientId && p.month === month);
+        if (dup) { closeModal(); pickPlan(dup[0]); return toast('الخطة دي موجودة، فتحتهالك', 'warn'); }
+        e.target.disabled = true;
+        const pid = 'p' + genId(), now = Date.now();
+        const ok = await sSet('plans/' + pid, { clientId, month, template: $('input[name=npT]:checked', m).value, createdAt: now, updatedAt: now, by: S.uid || '' });
+        if (!ok) { e.target.disabled = false; return; }
+        if ($('#npFill', m).checked) {
+          const p = S.clients[clientId]?.pkg || {}, seq = [], nd = +p.design || 0, nr = +p.reel || 0, tot = nd + nr;
+          for (let k = 0; k < tot; k++) seq.push(Math.floor((k + 1) * nr / tot) > Math.floor(k * nr / tot) ? 'reel' : 'post');
+          const days = monthDays(month);
+          for (let k = 0; k < seq.length; k++) {
+            const day = Math.min(days, Math.max(1, Math.round((k + .5) * days / seq.length)));
+            await sSet(`plans/${pid}/items/i${genId()}`, newItem(seq[k], month + '-' + pad(day), k));
+          }
+        }
+        closeModal(); pickPlan(pid); toast('اتعملت الخطة', 'ok');
+      };
+    });
+}
+const newItem = (format, date, k = 0) => ({ date, platform: PLATFORMS[0], format, title: '', blocks: QUICK[format].map(b => ({ k: b, t: '' })), caption: '', tags: '', refs: [], status: 'idea', at: Date.now() + k, by: S.uid || '' });
+
+/* ---------- أحداث الاستوديو ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target;
+  if (!t.closest('#stu') && !t.closest('[data-stu]')) return;
+  const plan = ST.plans[ST.pid], it = ST.items[ST.sel];
+  const a = t.closest('[data-stu]')?.dataset.stu;
+  if (a === 'newplan') return newPlanForm();
+  if (a === 'pdf') return exportPlan();
+  if (a === 'delplan' && plan) {
+    if (!await ask(`تمسح خطة «${planLabel(plan)}» بكل البوستات اللي فيها؟`, 'امسح')) return;
+    const pid = ST.pid; for (const id of Object.keys(ST.items)) await sDel(`plans/${pid}/items/${id}`);
+    await sDel('plans/' + pid); pickPlan(''); return;
+  }
+  if (a === 'delitem' && it) { if (!await ask('تمسح البوست ده؟', 'امسح')) return; const id = it.id; delete ST.items[id]; ST.sel = sortedItems()[0]?.id || ''; studioRender(true); sDel(itemPath(id)); return; }
+  if (a === 'toreq' && it && plan) {
+    const type = ['reel', 'story'].includes(it.format) ? 'reel' : 'design', now = Date.now();
+    const dl = it.date ? (() => { const d = pd(it.date); d.setDate(d.getDate() - 2); const v = ymd(d); return v < today() ? today() : v; })() : addDays(sla(type));
+    const brief = [it.title, ...(it.blocks || []).filter(b => b.t?.trim()).map(b => `- ${BLOCKS[b.k]?.n}: ${b.t}`), it.caption ? `- الكابشن: ${it.caption}` : '', it.tags ? `- هاشتاجات: ${it.tags}` : '', `- ميعاد النشر: ${fmtDay(it.date)} على ${it.platform}`].filter(Boolean).join('\n');
+    const doc = { title: it.title || (FORMATS[it.format]?.n + ' ' + fmtDay(it.date)), type, clientId: plan.clientId, brief, fields: type === 'reel' ? {} : { platform: it.format === 'carousel' ? 'كاروسيل' : it.format === 'story' ? 'ستوري' : 'بوست انستجرام' }, links: (it.refs || []).map(r => safeUrl(r.url)).filter(Boolean).join(' '), deadline: dl, priority: 'normal', assignee: '', assignedAt: null, code: nextCode(), stage: 'new', createdBy: S.uid || '', createdAt: now, updatedAt: now, stageAt: now, doneAt: null, revisions: 0, files: (it.refs || []).filter(r => r.id).map(r => ({ ...r, kind: 'ref' })), checklist: [], log: [{ by: S.uid || '', at: now, t: 'اتعمل من استوديو المحتوى' }] };
+    const rid = await api.addReq(doc);
+    if (rid) { saveItem(it.id, { reqId: rid }, true); studioRender(true); toast(`اتعمل طلب ${doc.code} للفريق`, 'ok'); }
+    return;
+  }
+  const tp = t.closest('[data-tpl]'); if (tp && plan) { sUpd('plans/' + ST.pid, { template: tp.dataset.tpl, updatedAt: Date.now() }); ST.plans[ST.pid] = { ...plan, template: tp.dataset.tpl }; studioRender(true); return; }
+  const q = t.closest('[data-quick]');
+  if (q && plan) {
+    const items = sortedItems(), last = items.at(-1)?.date;
+    let date = plan.month + '-01';
+    if (last) { const d = pd(last); d.setDate(d.getDate() + 2); date = ymd(d) > plan.month + '-' + pad(monthDays(plan.month)) ? last : ymd(d); }
+    const id = 'i' + genId(), d = newItem(q.dataset.quick, date);
+    ST.items[id] = { id, ...d }; ST.sel = id; studioRender(true);
+    sSet(itemPath(id), d);
+    setTimeout(() => $('#stuProps [data-fld=title]')?.focus(), 30);
+    return;
+  }
+  const th = t.closest('[data-item]'); if (th) { ST.sel = th.dataset.item; studioRender(true); return; }
+  if (!it) return;
+  const ab = t.closest('[data-addblk]');
+  if (ab) { saveItem(it.id, { blocks: [...(it.blocks || []), { k: ab.dataset.addblk, t: '' }] }, true); studioRender(true); setTimeout(() => { const l = $$('#stuProps [data-blk]'); l.at(-1)?.focus(); }, 30); return; }
+  const bd = t.closest('[data-blkdel]'); if (bd) { saveItem(it.id, { blocks: it.blocks.filter((_, j) => j !== +bd.dataset.blkdel) }, true); studioRender(true); return; }
+  const rd = t.closest('[data-refdel]');
+  if (rd) { e.preventDefault(); const r = it.refs[+rd.dataset.refdel]; saveItem(it.id, { refs: it.refs.filter((_, j) => j !== +rd.dataset.refdel) }, true); studioRender(true); if (r?.id && assets && !S.demo) assets.delete(r.id).catch(() => {}); }
+});
+document.addEventListener('input', e => {
+  const t = e.target, it = ST.items[ST.sel];
+  if (!it || !t.closest('#stuProps')) return;
+  if (t.dataset.fld && t.tagName !== 'SELECT' && t.type !== 'date') saveItem(it.id, { [t.dataset.fld]: t.value.slice(0, 5000) });
+  else if (t.dataset.blk != null) saveItem(it.id, { blocks: it.blocks.map((b, j) => j === +t.dataset.blk ? { ...b, t: t.value.slice(0, 3000) } : b) });
+  else return;
+  const plan = ST.plans[ST.pid], items = sortedItems();
+  $('#stuStage').innerHTML = slideHtml(ST.items[ST.sel], plan, items.indexOf(ST.items[ST.sel]), items.length);
+  const thb = $(`#stuThumbs [data-item="${CSS.escape(it.id)}"] b`); if (thb) thb.textContent = ST.items[ST.sel].title || 'من غير عنوان';
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'stPlan') { pickPlan(t.value); t.blur(); return; }
+  const it = ST.items[ST.sel];
+  if (!it || !t.closest('#stuProps')) return;
+  if (t.name === 'pst') { saveItem(it.id, { status: t.value }, true); studioRender(true); }
+  else if (t.dataset.fld && (t.tagName === 'SELECT' || t.type === 'date')) { saveItem(it.id, { [t.dataset.fld]: t.value }, true); studioRender(true); }
+  else if (t.dataset.refup) {
+    const files = [...t.files]; t.value = ''; const added = [];
+    for (const f of files) {
+      if (f.size > 32 * 1048576) { toast(`«${f.name}» أكبر من 32 ميجا`, 'err'); continue; }
+      if (!assets || S.demo) { added.push({ url: URL.createObjectURL(f), name: f.name, type: f.type, note: '' }); continue; }
+      try { toast('بيترفع ' + f.name + '…'); const a = await assets.upload(f); added.push({ id: a.id, url: a.url, name: f.name.slice(0, 120), type: f.type, note: '' }); }
+      catch { toast(`ما اترفعش «${f.name}»`, 'err'); }
+    }
+    if (added.length) { saveItem(it.id, { refs: [...(ST.items[it.id].refs || []), ...added] }, true); studioRender(true); }
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'refF') return; e.preventDefault();
+  const it = ST.items[ST.sel], u = $('#refU').value.trim(), n = $('#refN').value.trim();
+  if (!it) return;
+  if (!safeUrl(u)) return toast('اكتب لينك يبدأ بـ https://', 'warn');
+  saveItem(it.id, { refs: [...(it.refs || []), { url: u, name: u, type: 'link', note: n.slice(0, 120) }] }, true); studioRender(true);
+});
+
+/* ---------- تصدير PDF ---------- */
+async function exportPlan() {
+  const plan = ST.plans[ST.pid]; if (!plan) return;
+  for (const id of Object.keys(ST.saveT)) { clearTimeout(ST.saveT[id]); const p = ST.pend[id]; delete ST.pend[id]; delete ST.saveT[id]; if (p) sUpd(itemPath(id), p); }
+  const items = sortedItems();
+  let root = $('#printRoot');
+  if (!root) { root = document.createElement('div'); root.id = 'printRoot'; document.body.append(root); }
+  root.innerHTML = coverHtml(plan, items) + calSlideHtml(plan, items) + items.map((it, i) => slideHtml(it, plan, i, items.length)).join('') + endHtml(plan);
+  document.body.classList.add('printing');
+  await Promise.all([...root.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); })));
+  try { await document.fonts?.ready; } catch {}
+  const old = document.title;
+  document.title = `خطة محتوى ${S.clients[plan.clientId]?.name || ''} ${MONTHS[+plan.month.slice(5) - 1]} ${plan.month.slice(0, 4)}`;
+  toast('في نافذة الطباعة اختار «Save as PDF» أو «حفظ كـ PDF»');
+  setTimeout(() => { window.print(); document.title = old; }, 250);
+}
+addEventListener('afterprint', () => { document.body.classList.remove('printing'); const r = $('#printRoot'); if (r) r.innerHTML = ''; });
+
 /* ============ Supabase: قاعدة البيانات والملفات وتسجيل الدخول ============ */
 const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 function makeDb(sb) {

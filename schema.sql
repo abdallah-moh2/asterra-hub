@@ -133,3 +133,21 @@ grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.docs to authenticated;
 grant execute on function public.ah_me(), public.ah_role(), public.ah_client(), public.ah_staff(),
   public.ah_manager(), public.ah_no_members(), public.ah_my_request(text), public.doc_merge(text, jsonb) to authenticated;
+
+-- =====================================================================
+drop policy if exists ah_plans_read on public.docs;
+create policy ah_plans_read on public.docs for select to authenticated
+  using ((col = 'plans' or col like 'plans/%/items') and public.ah_staff());
+
+drop policy if exists ah_plans_insert on public.docs;
+create policy ah_plans_insert on public.docs for insert to authenticated
+  with check ((col = 'plans' or col like 'plans/%/items') and public.ah_staff());
+
+drop policy if exists ah_plans_update on public.docs;
+create policy ah_plans_update on public.docs for update to authenticated
+  using ((col = 'plans' or col like 'plans/%/items') and public.ah_staff())
+  with check ((col = 'plans' or col like 'plans/%/items') and public.ah_staff());
+
+drop policy if exists ah_plans_delete on public.docs;
+create policy ah_plans_delete on public.docs for delete to authenticated
+  using ((col like 'plans/%/items' and public.ah_staff()) or (col = 'plans' and public.ah_manager()));
