@@ -273,11 +273,99 @@ $('#bell').addEventListener('click', e => {
 });
 document.addEventListener('click', e => { if (!e.target.closest('.pop') && !e.target.closest('#bell')) $('.pop')?.remove(); });
 
+/* ============ الأصوات والإشعارات ============ */
+const Snd = (() => {
+  let ac = null, noiseBuf = null;
+  let on = true; try { on = localStorage.getItem('ah_sound') !== 'off'; } catch {}
+  const ctx = () => {
+    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); }
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac;
+  };
+  addEventListener('pointerdown', () => { if (on) ctx(); }, { passive: true });
+  addEventListener('keydown', () => { if (on) ctx(); });
+  const noise = a => {
+    if (noiseBuf) return noiseBuf;
+    const b = a.createBuffer(1, Math.floor(a.sampleRate * 0.4), a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return noiseBuf = b;
+  };
+  const tone = (a, f, t, len, vol, type = 'sine') => {
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + 0.05);
+  };
+  function chime() {
+    const a = on && ctx(); if (!a) return;
+    const t = a.currentTime + 0.02;
+    tone(a, 659.25, t, 0.5, 0.22); tone(a, 880, t + 0.12, 0.5, 0.22); tone(a, 1318.5, t + 0.24, 0.8, 0.18);
+  }
+  function applause() {
+    const a = on && ctx(); if (!a) return;
+    const t0 = a.currentTime + 0.02, D = 2.8, out = a.createGain(), n = noise(a);
+    out.gain.value = 0.85; out.connect(a.destination);
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(a, f, t0 + i * 0.09, 0.45, 0.16, 'triangle'));
+    let t = 0.15;
+    while (t < D) {
+      const dens = t < 0.6 ? 20 + t * 70 : t < 2 ? 62 : Math.max(6, 62 * (1 - (t - 2) / 0.8));
+      t += -Math.log(1 - Math.random()) / dens;
+      if (t >= D) break;
+      const s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(), st = t0 + t;
+      const amp = (0.18 + Math.random() * 0.32) * (t > 2 ? 1 - (t - 2) / 0.8 * 0.8 : 1);
+      s.buffer = n; bp.type = 'bandpass'; bp.frequency.value = 800 + Math.random() * 2200; bp.Q.value = 0.7 + Math.random() * 1.2;
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(amp, st + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.04 + Math.random() * 0.06);
+      s.connect(bp).connect(g).connect(out); s.start(st, Math.random() * 0.25, 0.12);
+    }
+  }
+  return {
+    chime, applause, get on() { return on; },
+    toggle() { on = !on; try { localStorage.setItem('ah_sound', on ? 'on' : 'off'); } catch {} if (on) { ctx(); chime(); } return on; }
+  };
+})();
+function notify(title, body) {
+  try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification(title, { body, tag: 'asterra-' + Date.now() }); } catch {}
+}
+function checkEvents() {
+  if (!S.ready || !role()) return;
+  const snap = () => new Map(all().map(x => [x.id, { st: x.stage, a: x.assignee }]));
+  if (!S._seen) { S._seen = snap(); return; }
+  const added = [], done = [], mine = [];
+  for (const x of visible()) {
+    const p = S._seen.get(x.id);
+    if (!p) added.push(x);
+    else {
+      if (x.stage === 'done' && p.st !== 'done') done.push(x);
+      if (x.assignee && x.assignee === S.uid && p.a !== S.uid && !added.includes(x)) mine.push(x);
+    }
+  }
+  S._seen = snap();
+  if (done.length) { Snd.applause(); notify('تم التسليم', done.map(x => x.code + ' · ' + x.title).join('\n')); }
+  else if (added.length || mine.length) {
+    Snd.chime();
+    if (added.length) notify('طلب جديد وصل', added.map(x => x.code + ' · ' + x.title + ' · ' + (S.clients[x.clientId]?.name || '')).join('\n'));
+    else notify('طلب اتسلّم ليك', mine.map(x => x.code + ' · ' + x.title).join('\n'));
+  }
+}
+function renderSnd() {
+  const b = $('#sndBtn'); if (!b) return;
+  b.hidden = !role();
+  b.setAttribute('aria-pressed', Snd.on); b.title = Snd.on ? 'الأصوات شغالة' : 'الأصوات مقفولة';
+  b.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/>${Snd.on ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>' : '<path d="m16 9 6 6m0-6-6 6"/>'}</svg>`;
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#sndBtn')) return;
+  const on = Snd.toggle(); renderSnd();
+  toast(on ? 'الأصوات اشتغلت: تصفيق مع كل تسليم، ونغمة مع كل طلب جديد' : 'الأصوات اتقفلت');
+  if (on && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+});
+
 /* ============ التوجيه ============ */
 const VIEWS = {};
 function route(force) {
   const r = role();
   if (!S.ready) return;
+  checkEvents(); renderSnd();
   if (!r) { S.view = 'join'; renderNav(); renderJoin(); return; }
   let v = location.hash.slice(1);
   const allowed = (NAV[r] || []).map(x => x[0]);
@@ -292,6 +380,7 @@ function route(force) {
 addEventListener('hashchange', () => route());
 function renderAll() {
   if (!S.ready) return;
+  checkEvents(); renderSnd();
   if (S.view === 'join' && role()) { route(true); return; }
   if (S.view === 'join') { renderNav(); renderJoin(); return; }
   renderNav();
