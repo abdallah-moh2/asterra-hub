@@ -191,7 +191,6 @@ function moveStage(id, st, note) {
   p.doneAt = st === 'done' ? Date.now() : null;
   api.updReq(id, p);
   if (st === 'revision' && p.revisions > freeRev()) toast(`دي جولة التعديل رقم ${p.revisions}، والباقة فيها ${freeRev()} بس`, 'warn');
-  if (st === 'done') toast('اتسلّم الطلب ' + r.code, 'ok');
 }
 function nextCode() {
   const n = all().map(r => +String(r.code || '').replace(/\D/g, '')).filter(Boolean);
@@ -282,8 +281,9 @@ const Snd = (() => {
     if (ac.state === 'suspended') ac.resume().catch(() => {});
     return ac;
   };
-  addEventListener('pointerdown', () => { if (on) ctx(); }, { passive: true });
-  addEventListener('keydown', () => { if (on) ctx(); });
+  const unlock = () => { if (on) ctx(); setTimeout(() => $('#sndPill')?.remove(), 50); };
+  addEventListener('pointerdown', unlock, { passive: true });
+  addEventListener('keydown', unlock);
   const noise = a => {
     if (noiseBuf) return noiseBuf;
     const b = a.createBuffer(1, Math.floor(a.sampleRate * 0.4), a.sampleRate), d = b.getChannelData(0);
@@ -319,7 +319,7 @@ const Snd = (() => {
     }
   }
   return {
-    chime, applause, get on() { return on; },
+    chime, applause, get on() { return on; }, get live() { return !!ac && ac.state === 'running'; }, unlock: () => ctx(),
     toggle() { on = !on; try { localStorage.setItem('ah_sound', on ? 'on' : 'off'); } catch {} if (on) { ctx(); chime(); } return on; }
   };
 })();
@@ -340,14 +340,47 @@ function checkEvents() {
     }
   }
   S._seen = snap();
-  if (done.length) { Snd.applause(); notify('تم التسليم', done.map(x => x.code + ' · ' + x.title).join('\n')); }
+  if (done.length) {
+    Snd.applause(); confetti();
+    const x = done[0], by = [...(x.log || [])].reverse().find(l => l.by)?.by;
+    toast(`تم التسليم: ${x.title}${by ? (by === S.uid ? ' · برافو عليك' : ' · برافو ' + nm(by)) : ''}`, 'ok');
+    notify('تم التسليم', done.map(x => x.code + ' · ' + x.title).join('\n'));
+  }
   else if (added.length || mine.length) {
     Snd.chime();
+    if (added.length) toast(`طلب جديد: ${added[0].title} · ${S.clients[added[0].clientId]?.name || ''}`);
+    else toast(`اتسلّملك طلب: ${mine[0].title}`);
     if (added.length) notify('طلب جديد وصل', added.map(x => x.code + ' · ' + x.title + ' · ' + (S.clients[x.clientId]?.name || '')).join('\n'));
     else notify('طلب اتسلّم ليك', mine.map(x => x.code + ' · ' + x.title).join('\n'));
   }
 }
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas'); c.className = 'confetti';
+  const W = c.width = innerWidth, H = c.height = innerHeight, x = c.getContext('2d');
+  if (!x) return;
+  document.body.append(c);
+  const cols = ['#1f3fe0', '#00b8f0', '#12a150', '#e98500', '#d6127e', '#ffffff'];
+  const ps = Array.from({ length: 140 }, () => ({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6, va: (Math.random() - .5) * .3 }));
+  const t0 = performance.now();
+  const step = now => {
+    const k = (now - t0) / 2600; x.clearRect(0, 0, W, H);
+    if (k >= 1) { c.remove(); return; }
+    x.globalAlpha = 1 - k * k;
+    for (const p of ps) { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function sndPill() {
+  if (!Snd.on || Snd.live || $('#sndPill') || !role()) return;
+  const b = document.createElement('button'); b.id = 'sndPill'; b.className = 'sndpill';
+  b.textContent = 'دوس هنا علشان تشغّل أصوات التسليم والطلبات الجديدة';
+  b.onclick = () => { Snd.unlock(); Snd.chime(); b.remove(); };
+  document.body.append(b);
+}
 function renderSnd() {
+  setTimeout(sndPill, 1500);
   const b = $('#sndBtn'); if (!b) return;
   b.hidden = !role();
   b.setAttribute('aria-pressed', Snd.on); b.title = Snd.on ? 'الأصوات شغالة' : 'الأصوات مقفولة';
@@ -1090,7 +1123,7 @@ function makeDb(sb) {
     const path = p.new?.path || p.old?.path; if (path) sched(colOf(path));
   }).subscribe();
   addEventListener('focus', () => Object.keys(cache).forEach(sched));
-  setInterval(() => Object.keys(cache).forEach(sched), 60000);
+  setInterval(() => Object.keys(cache).forEach(sched), 15000);
   function query(c, ord, lim) {
     return {
       orderBy: (k, d) => query(c, [k, d || 'asc'], lim),
