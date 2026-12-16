@@ -60,6 +60,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
   <input class="search" id="q" type="search" placeholder="دوّر بالكود أو العنوان أو العميل" aria-label="بحث">
   <div class="tools">
    <button class="ib" id="sndBtn" aria-label="الأصوات" hidden></button>
+   <button class="ib" id="chatBtn" aria-label="الرسايل" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><em id="chatN" hidden></em></button>
    <button class="ib" id="bell" aria-label="التنبيهات"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><em id="bellN" hidden></em></button>
    <button class="newb" id="newBtn">+ طلب جديد</button>
    <div class="me" id="me"></div>
@@ -306,6 +307,24 @@ dl.kv dt{color:var(--mut)}dl.kv dd{margin:0}
 .pop button:hover{background:var(--bg2)}
 .pop .n{margin-inline-start:auto;background:var(--red);color:#fff;border-radius:999px;padding:0 8px;font-size:12px}
 .sample{font-size:12.5px;color:var(--mut);margin:0 0 10px}
+.dtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 4px}
+.dtabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;min-height:44px}
+.dtabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+.dtabs em{font-style:normal;background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-inline-start:4px}
+.chat-hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.chat-hd .ppl{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.chat-hd .pill .av{width:22px;height:22px;font-size:11px}
+.chat-hd .pill small{color:var(--mut);font-size:11.5px}
+.chat-hd .sel{min-height:38px;font-size:14px}
+.cmts.chat{max-height:420px;overflow-y:auto;padding:4px 2px;gap:6px}
+.cmts.chat[data-watch]{outline:2px dashed var(--amber);outline-offset:4px;border-radius:8px}
+.cm.me{flex-direction:row-reverse}
+.cm.me .bd{background:var(--blue);color:#fff;border-radius:14px 4px 14px 14px}
+.cm.me .bd small{color:#dbe2ff}
+.cm.same .bd{border-radius:14px}
+.av.sp{visibility:hidden}
+.pop.inbox{width:min(420px,calc(100vw - 24px))}
+.pop button.unr b{color:var(--blue)}
 #space{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 main{position:relative;z-index:1}
 body.space{background:#04071a}

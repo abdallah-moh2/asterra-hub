@@ -54,7 +54,9 @@ const TYPES = {
     { k: 'goals', l: 'الأهداف', t: 'textarea' }] }
 };
 const PRI = { urgent: { n: 'عاجل', c: '#e0364b' }, high: { n: 'مهم', c: '#e98500' }, normal: { n: 'عادي', c: '#7c8db5' } };
-const KINDS = { manager: 'إدارة', team: 'فريق العمل', client: 'عميل' };
+const KINDS = { manager: 'مسئول', team: 'فريق العمل', client: 'عميل' };
+const TITLES = ['أكاونت مانجر', 'كونتنت كريتور', 'ديزاينر', 'مونتير', 'ميديا باير', 'فوتوجرافر'];
+const roleLbl = id => { const m = S.members[id]; if (!m) return ''; return m.owner ? 'المالك' : m.kind === 'manager' ? 'مسئول' + (m.title ? ' · ' + m.title : '') : m.kind === 'client' ? 'عميل' : (m.title || 'فريق العمل'); };
 const OK_COLOR = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#7c8db5';
 
 /* ============ الحالة ============ */
@@ -209,9 +211,9 @@ function renderNav() {
   $('#newBtn').hidden = !r || !S.canWrite;
   $('#q').hidden = !r || r === 'client';
   $('#bell').hidden = !r;
-  const me = S.uid ? `<span>${h(nm(S.uid))}<br><small style="opacity:.75">${h(KINDS[r] || 'زائر')}</small></span><i class="av">${h(ini(S.uid))}</i>${S.sb ? '<button class="btn s" id="logout" style="background:transparent;color:#fff;border-color:rgb(255 255 255/.35)">خروج</button>' : ''}` : '';
+  const me = S.uid ? `<span>${h(nm(S.uid))}<br><small style="opacity:.75">${h(S.viewAs ? KINDS[r] : (roleLbl(S.uid) || KINDS[r] || 'زائر'))}</small></span><i class="av">${h(ini(S.uid))}</i>${S.sb ? '<button class="btn s" id="logout" style="background:transparent;color:#fff;border-color:rgb(255 255 255/.35)">خروج</button>' : ''}` : '';
   $('#me').innerHTML = me;
-  renderBanners(); renderBell();
+  renderBanners(); renderBell(); renderChatBadge();
 }
 function renderBanners() {
   const b = [];
@@ -301,6 +303,11 @@ const Snd = (() => {
     const t = a.currentTime + 0.02;
     tone(a, 659.25, t, 0.5, 0.22); tone(a, 880, t + 0.12, 0.5, 0.22); tone(a, 1318.5, t + 0.24, 0.8, 0.18);
   }
+  function msg() {
+    const a = on && ctx(); if (!a) return;
+    const t = a.currentTime + 0.02;
+    tone(a, 987.77, t, 0.18, 0.2, 'triangle'); tone(a, 1318.5, t + 0.09, 0.3, 0.18, 'triangle');
+  }
   function applause() {
     const a = on && ctx(); if (!a) return;
     const t0 = a.currentTime + 0.02, D = 2.8, out = a.createGain(), n = noise(a);
@@ -319,7 +326,7 @@ const Snd = (() => {
     }
   }
   return {
-    chime, applause, get on() { return on; }, get live() { return !!ac && ac.state === 'running'; }, unlock: () => ctx(),
+    chime, applause, msg, get on() { return on; }, get live() { return !!ac && ac.state === 'running'; }, unlock: () => ctx(),
     toggle() { on = !on; try { localStorage.setItem('ah_sound', on ? 'on' : 'off'); } catch {} if (on) { ctx(); chime(); } return on; }
   };
 })();
@@ -798,13 +805,16 @@ VIEWS.team = {
     const act = ms.filter(([, m]) => m.status === 'active');
     const cs = Object.entries(S.clients);
     const cSel = (id, m) => `<select class="sel" data-mclient="${h(id)}" ${m.kind !== 'client' ? 'hidden' : ''}><option value="">اختار العميل</option>${cs.map(([cid, c]) => `<option value="${h(cid)}" ${m.clientId === cid ? 'selected' : ''}>${h(c.name)}</option>`).join('')}</select>`;
-    const kSel = (id, m) => `<select class="sel" data-mkind="${h(id)}">${Object.entries(KINDS).map(([k, n]) => `<option value="${k}" ${m.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+    const canM = (id, m) => id !== S.uid && !m.owner && (S.isOwner || m.kind !== 'manager');
+    const kSel = (id, m) => !canM(id, m) ? `<span class="pill">${h(m.owner ? 'المالك' : KINDS[m.kind] || '')}</span>` : `<select class="sel" data-mkind="${h(id)}">${Object.entries(KINDS).filter(([k]) => S.isOwner || k !== 'manager').map(([k, n]) => `<option value="${k}" ${m.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+    const tSel = (id, m) => !canM(id, m) ? h(m.title || '—') : `<select class="sel" data-mtitle="${h(id)}"><option value="">—</option>${[...new Set([...TITLES, m.title].filter(Boolean))].map(t => `<option ${m.title === t ? 'selected' : ''}>${h(t)}</option>`).join('')}</select>`;
     const sampleN = all().filter(r => r.sample).length + Object.values(S.clients).filter(c => c.sample).length;
     const s = S.settings;
     return `${pend.length ? `<h2 class="sec">مستنيين موافقتك<span>${pend.length}</span></h2><div class="rows">${pend.map(([id, m]) => `<div class="row" style="cursor:default;grid-template-columns:1fr auto auto auto"><div><h4>${h(nm(id))}</h4><div class="meta">طلب ينضم كـ ${KINDS[m.kind] || ''}${m.title ? ' · ' + h(m.title) : ''} · ${ago(m.at)}</div></div>${kSel(id, m)}${cSel(id, m)}<div class="act"><button class="btn g s" data-approve="${h(id)}">وافق</button><button class="btn r s" data-rm="${h(id)}">ارفض</button></div></div>`).join('')}</div>` : ''}
      <h2 class="sec">الأعضاء<span>${act.length}</span></h2>
-     ${act.length ? `<div class="panel" style="padding:6px 10px"><table class="t stack"><thead><tr><th>الاسم</th><th>النوع</th><th>المسمى / العميل</th><th>مفتوح عليه</th><th></th></tr></thead><tbody>${act.map(([id, m]) => `<tr><td><i class="av">${h(ini(id))}</i> ${h(nm(id))}${id === S.uid ? ' (إنت)' : ''}</td><td>${kSel(id, m)}</td><td>${m.kind === 'client' ? cSel(id, m) : h(m.title || '—')}</td><td>${all().filter(r => r.assignee === id && r.stage !== 'done').length}</td><td>${id !== S.uid ? `<button class="btn r s" data-rm="${h(id)}">شيله</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">لسه محدش انضم.</p>'}
-     <div class="hint" style="margin-top:12px"><b>إزاي تضيف حد؟</b> ابعتله لينك السيستم، يعمل حساب بإيميله ويختار هو فريق ولا عميل، والطلب هيظهرلك هنا توافق عليه. العميل بيشوف طلبات عيادته بس، والحماية دي على مستوى قاعدة البيانات نفسها.</div>
+     ${act.length ? `<div class="panel" style="padding:6px 10px"><table class="t stack"><thead><tr><th>الاسم</th><th>النوع</th><th>المسمى / العميل</th><th>مفتوح عليه</th><th></th></tr></thead><tbody>${act.sort((a, b) => (b[1].owner ? 2 : b[1].kind === 'manager' ? 1 : 0) - (a[1].owner ? 2 : a[1].kind === 'manager' ? 1 : 0)).map(([id, m]) => `<tr><td><i class="av">${h(ini(id))}</i> ${h(nm(id))}${id === S.uid ? ' (إنت)' : ''}</td><td>${kSel(id, m)}</td><td>${m.kind === 'client' ? (canM(id, m) ? cSel(id, m) : h(S.clients[m.clientId]?.name || '—')) : tSel(id, m)}</td><td>${all().filter(r => r.assignee === id && r.stage !== 'done').length}</td><td>${canM(id, m) ? `<button class="btn r s" data-rm="${h(id)}">شيله</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">لسه محدش انضم.</p>'}
+     <div class="hint" style="margin-top:12px"><b>الأدوار:</b> <b>المالك</b> محدش يقدر يغيّر صلاحياته أو يشيله. <b>المسئول</b> بيوافق على الأعضاء ويشيلهم، ويعدّل العملاء والباقات، ويمسح الطلبات والخطط، لكن ما يقدرش يلمس المالك أو أي مسئول تاني. الترقية لمسئول للمالك بس.</div>
+     <div class="hint" style="margin-top:8px"><b>إزاي تضيف حد؟</b> ابعتله لينك السيستم، يعمل حساب بإيميله ويختار هو فريق ولا عميل، والطلب هيظهرلك هنا توافق عليه. العميل بيشوف طلبات عيادته بس، والحماية دي على مستوى قاعدة البيانات نفسها.</div>
      <div class="grid2" style="margin-top:16px">
       <div class="panel"><h3>قواعد الشغل</h3><div class="mbody" style="padding:0">
        <div class="f"><label for="sRev">جولات التعديل المجانية لكل طلب</label><input class="inp" id="sRev" type="number" min="0" value="${freeRev()}"></div>
@@ -820,6 +830,8 @@ document.addEventListener('change', async e => {
   if (t.dataset.mkind) {
     const id = t.dataset.mkind, m = S.members[id];
     await api.saveMember(id, { ...m, kind: t.value, clientId: t.value === 'client' ? m.clientId || '' : '' });
+  } else if (t.dataset.mtitle) {
+    const id = t.dataset.mtitle; await api.saveMember(id, { ...S.members[id], title: t.value });
   } else if (t.dataset.mclient) {
     const id = t.dataset.mclient; await api.saveMember(id, { ...S.members[id], clientId: t.value });
   }
@@ -854,7 +866,7 @@ function renderJoin() {
    <div class="opts">${S.isMgr || !Object.keys(S.members).length ? '<label class="opt"><input type="radio" name="k" value="manager" checked><span><b>من إدارة أستيرا</b><br><small class="note">توزيع الشغل، العملاء، الباقات، والتقارير.</small></span></label>' : ''}
     <label class="opt"><input type="radio" name="k" value="team" ${S.isMgr || !Object.keys(S.members).length ? '' : 'checked'}><span><b>في فريق أستيرا</b><br><small class="note">مصمم، مونتير، كاتب محتوى، ميديا باير…</small></span></label>
     <label class="opt"><input type="radio" name="k" value="client"><span><b>عميل</b><br><small class="note">عيادة أو شركة بتطلب شغل من أستيرا.</small></span></label></div>
-   <div class="f" id="jTitleW"><label for="jTitle">المسمى الوظيفي</label><input class="inp" id="jTitle" placeholder="مثلاً: مصمم جرافيك"></div>
+   <div class="f" id="jTitleW"><label for="jTitle">المسمى الوظيفي</label><input class="inp" id="jTitle" list="titlesDL" placeholder="مثلاً: ديزاينر"><datalist id="titlesDL">${TITLES.map(t => `<option value="${t}">`).join('')}</datalist></div>
    <div class="f" id="jClientW" hidden><label for="jClient">اسم العيادة / الشركة</label><input class="inp" id="jClient" placeholder="هنربطه ببيانات عيادتك"></div>
    <button class="btn p" type="submit">ادخل</button></form>`);
 }
@@ -870,10 +882,129 @@ document.addEventListener('submit', async e => {
   if (!name) { toast('اكتب اسمك', 'err'); $('#jName').focus(); return; }
   const boot = S.isMgr || !Object.keys(S.members).length;
   const d = { name, kind: k, title: k === 'client' ? '' : $('#jTitle').value.trim().slice(0, 60), clientId: '', clientHint: k === 'client' ? $('#jClient').value.trim().slice(0, 80) : '', status: boot && k === 'manager' ? 'active' : 'pending', at: Date.now() };
+  if (boot && k === 'manager') { d.owner = true; d.title = d.title || 'المالك'; }
   if (k === 'client') { const hit = Object.entries(S.clients).find(([, c]) => c.name === d.clientHint); if (hit) d.clientId = hit[0]; }
   await api.saveMember(S.uid, d);
 });
 
+
+/* ============ شات الفريق جوه كل طلب ============ */
+const CH = { rid: '', msgs: [], unsub: null, readT: 0, seen: null };
+const staffId = id => id && S.members[id] && S.members[id].kind !== 'client';
+const chatMembers = rid => { const r = S.req[rid] || {}, c = S.chats?.[rid] || {}; return [...new Set([...(c.members || []), r.assignee, r.createdBy].filter(staffId))]; };
+const inChat = rid => isTeam() && !S.viewAs && chatMembers(rid).includes(S.uid);
+const canChat = rid => inChat(rid) || (S.isOwner && !S.viewAs);
+const unreadChat = rid => { const c = S.chats?.[rid]; return !!c && inChat(rid) && c.lastBy !== S.uid && (c.lastAt || 0) > (S.reads?.[rid] || 0); };
+function subscribeChat() {
+  if (S.chatSub) return; S.chatSub = true; S.chats = {}; S.reads = {};
+  store().collection('chats').onSnapshot(s => {
+    const prev = CH.seen; S.chats = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
+    CH.seen = Object.fromEntries(Object.entries(S.chats).map(([k, c]) => [k, c.lastAt || 0]));
+    if (prev) chatEvents(prev);
+    renderChatBadge(); if (S.open) renderChatHead();
+  }, () => {});
+  store().collection('reads').onSnapshot(s => { const d = s.docs.find(x => x.id === S.uid); if (d) S.reads = { ...d.data(), ...S.reads }; renderChatBadge(); }, () => {});
+}
+function chatEvents(prev) {
+  for (const [rid, c] of Object.entries(S.chats)) {
+    if ((c.lastAt || 0) <= (prev[rid] || 0) || c.lastBy === S.uid || !inChat(rid)) continue;
+    const here = S.open === rid && S.dTab === 'team' && !document.hidden;
+    if (here) { markRead(rid, c.lastAt); continue; }
+    Snd.msg();
+    toast(`${nm(c.lastBy)} · ${c.code || ''}: ${(c.lastText || '').slice(0, 80)}`);
+    notify(`رسالة من ${nm(c.lastBy)} · ${c.code || ''}`, c.lastText || '');
+  }
+}
+function markRead(rid, at) {
+  if (!S.uid || !rid) return;
+  S.reads = { ...(S.reads || {}), [rid]: Math.max(at || Date.now(), S.reads?.[rid] || 0) };
+  renderChatBadge();
+  clearTimeout(CH.readT); CH.readT = setTimeout(() => sSet('reads/' + S.uid, S.reads), 800);
+}
+function renderChatBadge() {
+  const b = $('#chatBtn'); if (!b) return;
+  b.hidden = !isTeam() || !!S.viewAs;
+  const n = Object.keys(S.chats || {}).filter(unreadChat).length;
+  $('#chatN').hidden = !n; $('#chatN').textContent = n;
+  const tn = $('#dTabN'); if (tn) { const u = S.open && unreadChat(S.open); tn.hidden = !u; tn.textContent = u ? 'جديد' : ''; }
+}
+function openChat(rid) {
+  CH.unsub?.(); CH.unsub = null; CH.msgs = []; CH.rid = rid;
+  applyTab();
+  if (!isTeam()) return;
+  renderChatHead(); renderChat();
+  if (!canChat(rid)) return;
+  CH.unsub = store().collection('chats/' + rid + '/msgs').onSnapshot(s => {
+    if (CH.rid !== rid) return;
+    CH.msgs = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at || 0) - (b.at || 0));
+    renderChat();
+    if (S.dTab === 'team' && !document.hidden && CH.msgs.length) markRead(rid, CH.msgs.at(-1).at);
+  }, () => { $('#chatList').innerHTML = '<p class="note">مش قادر أحمّل الرسايل دلوقتي.</p>'; });
+}
+function applyTab() {
+  const team = isTeam();
+  $('#dTabs').hidden = !team;
+  $('#paneTeam').hidden = !team || S.dTab !== 'team';
+  $('#paneClient').hidden = team && S.dTab === 'team';
+  $$('#dTabs [data-dtab]').forEach(b => b.setAttribute('aria-selected', b.dataset.dtab === S.dTab));
+}
+function renderChatHead() {
+  const rid = S.open; if (!rid || !$('#chatHd')) return;
+  const mem = chatMembers(rid), others = Object.entries(S.members).filter(([id, m]) => m.status === 'active' && m.kind !== 'client' && !mem.includes(id));
+  put($('#chatHd'), `<div class="chat-hd"><div class="ppl">${mem.map(id => `<span class="pill" title="${h(roleLbl(id))}"><i class="av">${h(ini(id))}</i>${h(nm(id))}<small>${h(roleLbl(id))}</small></span>`).join('') || '<span class="note">لسه محدش في المحادثة. المسؤول عن الطلب واللي عمله بيدخلوا لوحدهم.</span>'}</div>
+   ${canChat(rid) && others.length && S.canWrite ? `<select class="sel" id="chatAdd" aria-label="ضيف حد للمحادثة"><option value="">+ ضيف حد</option>${others.map(([id]) => `<option value="${h(id)}">${h(nm(id))} · ${h(roleLbl(id))}</option>`).join('')}</select>` : ''}</div>`);
+  renderChatBadge();
+}
+function renderChat() {
+  const el = $('#chatList'), rid = CH.rid; if (!el || !rid) return;
+  $('#chatF').hidden = !canChat(rid) || !S.canWrite;
+  if (!canChat(rid)) { el.innerHTML = '<p class="note">إنت مش من المشاركين في محادثة الطلب ده. أي حد من المشاركين يقدر يضيفك.</p>'; return; }
+  if (S.isOwner && !inChat(rid)) el.dataset.watch = '1'; else delete el.dataset.watch;
+  const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+  el.innerHTML = CH.msgs.length ? CH.msgs.map((m, i) => {
+    const prev = CH.msgs[i - 1], same = prev && prev.by === m.by && m.at - prev.at < 5 * 6e4;
+    return `<div class="cm${m.by === S.uid ? ' me' : ''}${same ? ' same' : ''}">${same ? '<i class="av sp"></i>' : `<i class="av">${h(ini(m.by))}</i>`}<div class="bd">${same ? '' : `<small>${h(nm(m.by))} · ${h(roleLbl(m.by))} · ${ago(m.at)}</small>`}<p>${h(m.text)}</p></div></div>`;
+  }).join('') : '<p class="note">ابدأ المحادثة مع الفريق على الطلب ده.</p>';
+  if (atBottom || CH.msgs.at(-1)?.by === S.uid) el.scrollTop = el.scrollHeight;
+}
+async function sendChat() {
+  const rid = S.open, r = S.req[rid], ta = $('#chatT'), text = ta.value.trim();
+  if (!text || !r || !canChat(rid)) return;
+  ta.value = ''; const now = Date.now();
+  const ok = await enq('chat:' + rid, () => store().collection('chats/' + rid + '/msgs').doc().set({ by: S.uid, at: now, text: text.slice(0, 4000) }).then(() => true));
+  if (!ok) { ta.value = text; return; }
+  const c = S.chats[rid] || {};
+  const mem = [...new Set([...(c.members || []), S.uid, r.assignee, r.createdBy].filter(staffId))];
+  await sSet('chats/' + rid, { ...c, members: mem, lastAt: now, lastBy: S.uid, lastText: text.slice(0, 140), code: r.code || '', title: r.title || '', clientId: r.clientId || '' });
+  markRead(rid, now);
+}
+document.addEventListener('submit', e => { if (e.target.id === 'chatF') { e.preventDefault(); sendChat(); } });
+document.addEventListener('keydown', e => { if (e.target.id === 'chatT' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); } });
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-dtab]');
+  if (tb) { S.dTab = tb.dataset.dtab; applyTab(); if (S.dTab === 'team') { renderChat(); const l = $('#chatList'); l.scrollTop = l.scrollHeight; if (CH.msgs.length && inChat(S.open)) markRead(S.open, CH.msgs.at(-1).at); } return; }
+  if (e.target.closest('#chatBtn')) { e.stopPropagation(); chatInbox(); return; }
+  const all2 = e.target.closest('[data-chatall]'); if (all2) { e.stopPropagation(); S.chatAll = all2.dataset.chatall === '1'; chatInbox(true); return; }
+  const go = e.target.closest('[data-chatopen]'); if (go) { $('.pop')?.remove(); openReq(go.dataset.chatopen, 'team'); }
+});
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'chatAdd' || !e.target.value) return;
+  const rid = S.open, id = e.target.value, c = S.chats[rid] || {}, r = S.req[rid];
+  e.target.blur();
+  await sSet('chats/' + rid, { lastAt: 0, lastBy: '', lastText: '', code: r.code || '', title: r.title || '', clientId: r.clientId || '', ...c, members: [...new Set([...chatMembers(rid), id])] });
+  toast(`اتضاف ${nm(id)} للمحادثة`, 'ok');
+});
+function chatInbox(keep) {
+  const old = $('.pop'); if (old && !keep) { old.remove(); return; } old?.remove();
+  const ids = Object.keys(S.chats || {}).filter(rid => (S.chatAll && S.isOwner) || inChat(rid)).sort((a, b) => (S.chats[b].lastAt || 0) - (S.chats[a].lastAt || 0));
+  const p = document.createElement('div'); p.className = 'pop inbox';
+  const b = $('#chatBtn').getBoundingClientRect();
+  p.style.top = (b.bottom + 8) + 'px'; p.style.left = Math.max(12, b.left - 320) + 'px';
+  p.innerHTML = `<h4>الرسايل</h4>${S.isOwner ? `<div class="seg" style="padding:0 8px 8px"><label><input type="radio" name="ibx" data-chatall="0" ${S.chatAll ? '' : 'checked'}>محادثاتي</label><label><input type="radio" name="ibx" data-chatall="1" ${S.chatAll ? 'checked' : ''}>كل المحادثات (متابعة)</label></div>` : ''}
+   ${ids.length ? ids.slice(0, 40).map(rid => { const c = S.chats[rid], u = unreadChat(rid); return `<button data-chatopen="${h(rid)}" class="${u ? 'unr' : ''}"><i class="av">${h(ini(c.lastBy))}</i><span style="flex:1;min-width:0"><b>${h(c.code || '')} · ${h(c.title || S.req[rid]?.title || '')}</b><br><small class="note">${h(S.clients[c.clientId]?.name || '')}${c.lastBy ? ' · ' + h(nm(c.lastBy)) + ': ' : ''}${h((c.lastText || '').slice(0, 60))}</small></span><small class="note">${c.lastAt ? ago(c.lastAt) : ''}</small>${u ? '<span class="n">جديد</span>' : ''}</button>`; }).join('')
+     : '<p class="empty">مفيش محادثات لسه. افتح أي طلب واكتب في «شات الفريق».</p>'}`;
+  document.body.append(p);
+}
 /* ============ نوافذ ============ */
 function modal(title, body, foot, init) {
   const ov = $('#ov');
@@ -1028,7 +1159,7 @@ async function uploadFiles(id, files, kind) {
 
 /* ============ تفاصيل الطلب ============ */
 let unsubC = null, comments = [];
-function openReq(id) {
+function openReq(id, tab) {
   if (!S.req[id]) return;
   $('.pop')?.remove();
   S.open = id; comments = [];
@@ -1036,18 +1167,23 @@ function openReq(id) {
   if (!d) {
     d = document.createElement('div'); d.id = 'drawer';
     d.innerHTML = `<div class="ov" id="dOv"><div class="dpanel" role="dialog" aria-modal="true" aria-label="تفاصيل الطلب"><div id="dH" data-put></div><div id="dB" data-put></div>
-     <div class="dsec"><h3>المناقشة</h3><div class="cmts" id="cList"><p class="note">بيحمّل…</p></div>
-      <form class="cform" id="cForm"><textarea class="inp" id="cText" style="min-height:70px" placeholder="اكتب تعليق أو سؤال…"></textarea><div class="r"><label class="chk" id="cIntW"><input type="checkbox" id="cInt"> ملاحظة داخلية (العميل مش هيشوفها)</label><button class="btn p" type="submit">ابعت</button></div></form></div>
+     <div class="dsec"><div class="dtabs" id="dTabs" role="tablist"><button role="tab" data-dtab="team">شات الفريق <em id="dTabN" hidden></em></button><button role="tab" data-dtab="client">المناقشة مع العميل</button></div>
+      <div id="paneTeam"><div id="chatHd" data-put></div><div class="cmts chat" id="chatList"></div>
+       <form class="cform" id="chatF"><textarea class="inp" id="chatT" style="min-height:60px" placeholder="اكتب رسالة للفريق… (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea><div class="r"><span class="note">المحادثة دي للمشاركين في الطلب، ومالك الشركة يقدر يطّلع عليها.</span><button class="btn p" type="submit">ابعت</button></div></form></div>
+      <div id="paneClient"><div class="cmts" id="cList"><p class="note">بيحمّل…</p></div>
+      <form class="cform" id="cForm"><textarea class="inp" id="cText" style="min-height:70px" placeholder="اكتب تعليق أو سؤال…"></textarea><div class="r"><label class="chk" id="cIntW"><input type="checkbox" id="cInt"> ملاحظة داخلية (العميل مش هيشوفها)</label><button class="btn p" type="submit">ابعت</button></div></form></div></div>
      <div id="dL" data-put></div></div></div>`;
     document.body.append(d);
   }
   d.hidden = false;
   $('#cIntW').hidden = !isTeam(); $('#cForm').hidden = !S.canWrite;
+  S.dTab = isTeam() ? (tab || 'team') : 'client';
   renderDrawer();
   unsubC?.(); unsubC = api.listenComments(id, list => { comments = list; renderComments(); });
-  setTimeout(() => $('#dH .x')?.focus(), 30);
+  openChat(id);
+  setTimeout(() => { $('#dH .x')?.focus(); if (tab) $('#dTabs')?.scrollIntoView({ block: 'start' }); }, 60);
 }
-function closeDrawer() { S.open = null; unsubC?.(); unsubC = null; const d = $('#drawer'); if (d) d.hidden = true; }
+function closeDrawer() { S.open = null; unsubC?.(); unsubC = null; CH.unsub?.(); CH.unsub = null; CH.rid = ''; const d = $('#drawer'); if (d) d.hidden = true; }
 function renderComments() {
   const el = $('#cList'); if (!el) return;
   if (comments === null) { el.innerHTML = '<p class="note">مش قادر أحمّل التعليقات دلوقتي.</p>'; return; }
@@ -1200,8 +1336,9 @@ function startDemo() {
   const d = window.ASTERRA_DEMO(Date.now());
   S.clients = d.clients;
   S.req = Object.fromEntries(Object.entries(d.requests).map(([id, r]) => [id, { id, ...r }]));
-  S.members = { me: { kind: 'manager', status: 'active', title: 'مدير الحسابات' }, t1: { kind: 'team', status: 'active', title: 'مصممة' }, t2: { kind: 'team', status: 'active', title: 'مونتير' }, t3: { kind: 'team', status: 'active', title: 'كاتبة محتوى' }, p1: { kind: 'client', status: 'pending', clientHint: 'مركز سمايل', at: Date.now() - 36e5 } };
-  S.names = { me: 'إنت', t1: 'سارة — مصممة', t2: 'كريم — مونتير', t3: 'منى — كاتبة', p1: 'حساب عميل جديد' };
+  S.isOwner = true;
+  S.members = { me: { kind: 'manager', status: 'active', owner: true, title: 'المالك' }, t4: { kind: 'manager', status: 'active', title: 'أكاونت مانجر' }, t1: { kind: 'team', status: 'active', title: 'ديزاينر' }, t2: { kind: 'team', status: 'active', title: 'مونتير' }, t3: { kind: 'team', status: 'active', title: 'كونتنت كريتور' }, p1: { kind: 'client', status: 'pending', clientHint: 'مركز سمايل', at: Date.now() - 36e5 } };
+  S.names = { me: 'إنت', t4: 'ياسمين', t1: 'سارة', t2: 'كريم', t3: 'منى', p1: 'حساب عميل جديد' };
   S.demoC = { r1003: [{ id: 'x', by: 't1', at: Date.now() - 5e6, text: 'رفعت 4 سلايدز، مستنيين رأيكم.', internal: false }] };
   {
     const nx = new Date(); nx.setMonth(nx.getMonth() + 1);
@@ -1214,7 +1351,10 @@ function startDemo() {
      ['reel', 18, 'يوم في العيادة', 'approved', [['hook', 'تعالوا نوريكم بيحصل إيه جوه العيادة'], ['scenes', 'استقبال · غرفة الكشف · جهاز الليزر · الفريق'], ['cta', 'احجز على واتساب']], 'جولة سريعة جوه عيادتنا 💙', '#عيادة_د_هالة']
     ].forEach(([f, d, t, st, bl, cap, tags], k) => memDb.doc('plans/pdemo/items/d' + k).set({ date: mo + '-' + pad(d), platform: PLATFORMS[0], format: f, title: t, blocks: bl.map(([kk, tt]) => ({ k: kk, t: tt })), caption: cap, tags, refs: [], status: st, at: k, by: 'me' }));
   }
-  S.ready = true; route(true);
+  S.ready = true; route(true); subscribeChat();
+  window.__asterraDemo = { memDb, S };
+  memDb.doc('chats/r1002').set({ members: ['me', 't2', 't4'], lastAt: Date.now() - 4e5, lastBy: 't2', lastText: 'خلصت أول نسخة من المونتاج، محتاج رأيكم قبل ما أبعتها للمراجعة', code: 'AST-1002', title: 'ريل: يوم في العيادة', clientId: 'c_hala' });
+  [['t4', 'كريم، العميلة عايزة الريل يبدأ بلقطة الاستقبال', 9e5], ['t2', 'تمام، هغيّر الترتيب', 8e5], ['t2', 'خلصت أول نسخة من المونتاج، محتاج رأيكم قبل ما أبعتها للمراجعة', 4e5]].forEach(([by, text, ago2], k) => memDb.doc('chats/r1002/msgs/m' + k).set({ by, text, at: Date.now() - ago2 }));
 }
 async function refreshNames() {
   if (!user?.profiles) return;
@@ -1675,7 +1815,9 @@ async function initSupabase(cfg) {
     S.members = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
     const me = S.members[S.uid];
     S.isMgr = !!me && me.kind === 'manager' && me.status === 'active';
+    S.isOwner = S.isMgr && me.owner === true;
     got.m = true; if (S.ready) renderAll(); else ready();
+    if (S.isMgr || (me && me.status === 'active' && me.kind !== 'client')) subscribeChat();
   }, onErr);
   db.collection('requests').onSnapshot(s => {
     S.req = Object.fromEntries(s.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
