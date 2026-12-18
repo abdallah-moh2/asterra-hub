@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>أستيرا هَب</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%231f3fe0%27/%3E%3Cpath d=%27M20 7.5 32 32h-6.2L20 19.4 14.2 32H8z%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2720%27 cy=%2727.6%27 r=%272.7%27 fill=%27%2300b8f0%27/%3E%3C/svg%3E">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
 <meta name="theme-color" content="#1430c4">
 <meta name="claude:search" content="نظام استلام وإدارة الشغل لوكالة تسويق: العملاء يقدّمون طلبات تصميم وريلز وسيناريو وحملات، والفريق يتابعها على بورد كانبان بالسحب والإفلات. فيه بوابة للعملاء للموافقة والتعديلات، متابعة باقات شهرية، تقويم مواعيد تسليم، لوحة تقارير، وإدارة فريق. شبه أنظمة التذاكر وإدارة المشاريع مثل Trello وJira، بالعربي وبالأزرق.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,7 +54,8 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <header class="top">
  <div class="in">
   <a class="brand" href="#">
-   <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><path d="M20 7.5 32 32h-6.2L20 19.4 14.2 32H8z" fill="#1f3fe0"/><circle cx="20" cy="27.6" r="2.7" fill="#00b8f0"/></svg>
+   <img src="assets/logo-white.png" alt="Asterra Ads" style="height:44px;width:auto;display:block">
+   <span style="width:1px;height:28px;background:rgb(255 255 255/.3)"></span>
    <span><b>ASTERRA HUB</b><small>استلام وإدارة الشغل</small></span>
   </a>
   <nav class="nav" id="nav"></nav>
@@ -213,6 +215,8 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
 .cc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;border-top:5px solid var(--tc)}
 .cc h3{font-size:18px}
+.auth-logo{height:64px;width:auto;flex:none}.auth-logo.dk{display:none}:root[data-theme=dark] .auth-logo.dk{display:block}:root[data-theme=dark] .auth-logo.lt{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .auth-logo.dk{display:block}:root:not([data-theme=light]) .auth-logo.lt{display:none}}
 .join{max-width:560px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;display:grid;gap:14px;box-shadow:var(--sh)}
 .opts{display:grid;gap:8px}
 .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}

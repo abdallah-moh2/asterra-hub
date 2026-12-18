@@ -1404,7 +1404,7 @@ const sortedItems = () => Object.values(ST.items).sort((a, b) => (a.date || '').
 const planLabel = p => `${S.clients[p.clientId]?.name || 'عميل'} · ${MONTHS[+p.month.slice(5) - 1]} ${p.month.slice(0, 4)}`;
 const refUrl = r => /^(https:\/\/|blob:)/.test(r.url || '') ? r.url : '';
 const monthDays = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
-const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><path d="M20 7.5 32 32h-6.2L20 19.4 14.2 32H8z" fill="#1f3fe0"/><circle cx="20" cy="27.6" r="2.7" fill="#00b8f0"/></svg>`;
+const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0a1550"/><g transform="translate(8.6 7.2) scale(.0335)"><circle cx="125" cy="515" r="125" fill="#fff"/><polygon points="195,150 288,0 674,640 490,640" fill="#fff"/><polygon points="220,155 288,42 357,155" fill="#00c8ff"/><polygon points="500,622 568,508 637,622" fill="#00c8ff"/></g></svg>`;
 
 function studioMount() {
   if (!ST.unsubP) {
@@ -1760,7 +1760,7 @@ function showAuth(mode = 'login') {
   S.ready = false; S.authMode = mode; renderNav(); put($('#vt'), '');
   const reset = mode === 'reset', up = mode === 'signup';
   $('#vb').innerHTML = `<form class="join" id="authF" novalidate>
-   <div style="display:flex;gap:12px;align-items:center"><svg width="48" height="48" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1f3fe0"/><path d="M20 7.5 32 32h-6.2L20 19.4 14.2 32H8z" fill="#fff"/><circle cx="20" cy="27.6" r="2.7" fill="#00b8f0"/></svg>
+   <div style="display:flex;gap:12px;align-items:center"><img src="assets/logo-navy.png" alt="Asterra Ads" class="auth-logo lt"><img src="assets/logo-white.png" alt="" class="auth-logo dk">
    <div><h2>${reset ? 'اختار باسورد جديد' : up ? 'اعمل حساب جديد' : 'ادخل على أستيرا هَب'}</h2><span class="note">نظام استلام ومتابعة الشغل لعملاء وفريق أستيرا.</span></div></div>
    ${reset ? '' : `<div class="seg"><label><input type="radio" name="am" value="login" ${up ? '' : 'checked'}>عندي حساب</label><label><input type="radio" name="am" value="signup" ${up ? 'checked' : ''}>حساب جديد</label></div>
    <div class="f"><label for="aEmail">الإيميل</label><input class="inp" id="aEmail" type="email" dir="ltr" autocomplete="email" value="${h(S.authEmail || '')}"></div>`}
