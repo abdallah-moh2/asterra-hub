@@ -13,18 +13,17 @@
   ];
 
   /* ---------------- WORK ---------------- */
+  var CDN = 'https://mir-s3-cdn-cf.behance.net/projects/808/', BE = 'https://www.behance.net/gallery/';
   var WORK = [
-    { f: 'g1', c: 'a', ar: 'أستيرا: حملة البراند', en: 'Asterra brand campaign' },
-    { f: 'g3', c: 'b', ar: 'هوية أستيرا', en: 'Asterra identity' },
-    { f: 'r9', c: 'c', ar: 'الفحوصات المبكرة', en: 'Early screening awareness' },
-    { f: 'r14', c: 'd', ar: 'نزيف اللثة المتكرر', en: 'Gum health campaign' },
-    { f: 'r16', c: 'd', ar: 'استشارات الجلدية', en: 'Dermatology consults' },
-    { f: 'r25', c: 'd', ar: 'عرض البلاك فرايداي', en: 'Black Friday offer' },
-    { f: 'w1', c: 'f', ar: 'سوشيال ميديا لعيادة أسنان', en: 'Dental clinic social media' },
-    { f: 'w2', c: 'f', ar: 'الجزيرة للجسور والمقاولات', en: 'Al-Jazeera Bridges Contracting' },
-    { f: 'r28', c: 'c', ar: 'عروض الليزر', en: 'Laser offers' },
-    { f: 'r20', c: 'b', ar: 'متابعة السكري', en: 'Diabetes follow-up' },
-    { f: 'r3', c: 'a', ar: 'العناية بالبشرة', en: 'Skincare series' }
+    { u: '259185661/Vodafone-The-Power-of-Saving', i: '710338259185661.Y3JvcCwxMzgwLDEwODAsMjcwLDA.png', en: 'Vodafone | The Power of Saving', ar: 'Vodafone | قوة التوفير', car: 'حملة إعلانية', cen: 'Ad campaign', big: true },
+    { u: '254677301/OREO-CAMPAIGN-Take-The-Day-Take-OREO', i: '0b83c6254677301.Y3JvcCwxNTY0LDEyMjMsMjcsMA.png', en: 'OREO | Take The Day… Take OREO', ar: 'OREO | خد اليوم… خد أوريو', car: 'حملة إعلانية', cen: 'Ad campaign', big: false },
+    { u: '249953367/Folk-Proverbs-Cinematic-Visual-Reimagining', i: 'e45085249953367.Y3JvcCwyNTU2LDIwMDAsMCww.png', en: 'Folk Proverbs', ar: 'الأمثال الشعبية', car: 'آرت دايركشن سينمائي', cen: 'Cinematic art direction', big: false },
+    { u: '248334993/Jusoor-Al-Jazeera-Contracting-Social-Media-Design', i: '60a36f248334993.Y3JvcCwxNzY0LDEzODAsMCww.png', en: 'Jusoor Al-Jazeera Contracting', ar: 'جسور الجزيرة للمقاولات', car: 'سوشيال ميديا · السعودية', cen: 'Social media · KSA', big: false },
+    { u: '247576167/SOCIAL-MEDIA-DESIGN-DENTAL-CLINIC', i: 'b183ac247576167.Y3JvcCwxMjc4LDEwMDAsNzIsMA.png', en: 'Dental Clinic', ar: 'عيادة أسنان', car: 'سوشيال ميديا طبي', cen: 'Medical social media', big: false },
+    { u: '255986957/Quick-Quote-Marine-Services-Social-Media-Campaign', i: '7efbe4255986957.Y3JvcCw4MDgsNjMyLDAsMA.png', en: 'Quick Quote · Marine Services', ar: 'Quick Quote للخدمات البحرية', car: 'حملة سوشيال ميديا', cen: 'Social media campaign', big: false },
+    { u: '253841157/Smart-Lawyer-Legal-SaaS-Brand-Identity', i: 'd52f0d253841157.Y3JvcCw4MDgsNjMyLDAsMA.png', en: 'Smart Lawyer', ar: 'Smart Lawyer', car: 'هوية بصرية', cen: 'Brand identity', big: false },
+    { u: '252713199/CACAO-Premium-Chocolate-Branding', i: 'a3109b252713199.Y3JvcCwxOTYzLDE1MzYsNDAzLDA.png', en: 'CACAO | Premium Chocolate', ar: 'CACAO | شوكولاتة فاخرة', car: 'هوية بصرية', cen: 'Brand identity', big: false },
+    { u: '253842417/KUBA-E-Commerce-Brand-Guidelines-Visual-Identity', i: 'f327e7253842417.Y3JvcCw4MDgsNjMyLDAsMA.png', en: 'KUBA | E-Commerce Brand', ar: 'KUBA | متجر إلكتروني', car: 'هوية ودليل براند', cen: 'Brand guidelines', big: false }
   ];
 
   /* ---------------- I18N ---------------- */
@@ -44,7 +43,7 @@
     s6: 'Photo & production', s6p: 'Professional photo and video of your space, team and products.',
     s7: 'Websites & booking', s7p: 'Full websites or appointment systems for clinics and companies.',
     s8: 'Strategy & reporting', s8p: 'A monthly plan with clear goals and results reports.',
-    work_h: 'Our work', rka: 'RKA designs shown were made by the company’s designer and are not in the company’s name.',
+    work_h: 'Selected work', work_all: 'See every project on Behance ↗',
     pr_h: 'How we work',
     p1: '15-minute call', p1p: 'We hear your goal and audience and review where you stand.',
     p2: 'Tailored plan', p2p: 'A clear marketing and identity plan built for your business.',
@@ -125,21 +124,19 @@
   }
   $('#menuBtn').addEventListener('click', function () { menu(!root.classList.contains('menu-open')); });
   $$('#menu a').forEach(function (a) { a.addEventListener('click', function () { menu(false); }); });
-  d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { menu(false); closeLb(); } });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu(false); });
 
   /* ---------------- WORK GRID + LIGHTBOX ---------------- */
   function renderWork() {
-    $('#workGrid').innerHTML = WORK.map(function (w) {
-      var t = lang === 'en' ? w.en : w.ar;
-      return '<button class="wk ' + w.c + '" data-full="assets/work/' + w.f + '.jpg" aria-label="' + t + '"><img loading="lazy" src="assets/work/' + w.f + '.jpg" alt="' + t + '"><figcaption>' + t + '</figcaption></button>';
+    $('#workGrid').innerHTML = WORK.map(function (w, n) {
+      var t = lang === 'en' ? w.en : w.ar, c = lang === 'en' ? w.cen : w.car;
+      return '<a class="wk' + (w.big ? ' big' : '') + '" href="' + BE + w.u + '" target="_blank" rel="noopener" aria-label="' + t + ' — Behance">' +
+        '<img loading="lazy" referrerpolicy="no-referrer" src="' + CDN + w.i + '" alt="' + t + '" onerror="this.onerror=null;this.src=this.src.replace(\'/808/\',\'/404/\')">' +
+        '<span class="wk-n" dir="ltr">' + String(n + 1).padStart(2, '0') + '</span><span class="wk-go" aria-hidden="true">↗</span>' +
+        '<span class="wk-cap"><span class="wk-cat">' + c + '</span><span class="wk-t">' + t + '</span></span></a>';
     }).join('');
-    $$('.wk').forEach(function (b) { b.addEventListener('click', function () { openLb(b.dataset.full, b.getAttribute('aria-label')); }); });
     if (hasG && !reduce && window.ScrollTrigger) workMotion();
   }
-  var lb = $('#lb');
-  function openLb(src, alt) { $('img', lb).src = src; $('img', lb).alt = alt; lb.hidden = false; if (window.__lenis) __lenis.stop(); if (hasG && !reduce) gsap.fromTo($('img', lb), { scale: .9, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'expo.out' }); $('#lbX').focus(); }
-  function closeLb() { if (lb.hidden) return; lb.hidden = true; if (window.__lenis) __lenis.start(); }
-  $('#lbX').addEventListener('click', closeLb); lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
 
   /* ---------------- STATS ---------------- */
   function renderStats() {
@@ -281,9 +278,10 @@
 
   // light sweep loop + Ken Burns + scroll parallax
   gsap.to('.hero-sweep', { xPercent: 60, duration: 2.4, ease: 'power2.inOut', repeat: -1, repeatDelay: 5, delay: 6, immediateRender: false, startAt: { xPercent: -60 } });
-  gsap.to('.hero-frame', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('.hero-copy', { yPercent: -40, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '70% top', scrub: true } });
-  gsap.fromTo('.hero-frame', { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: 'inset(6% 4% 0% 4% round 18px)', ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+  gsap.fromTo('.hero-img', { yPercent: 0 }, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.hero-frame', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.hero-frame', { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: 'inset(0% 3% 6% 3% round 22px)', ease: 'none', scrollTrigger: { trigger: '.hero-frame', start: 'center center', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.hero-frame', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut', delay: intro ? 3.2 * (seen ? .55 : 1) : .2, immediateRender: false });
 
   // ---------- SPLIT HEADINGS (outside hero) ----------
   function wordsIn() {
