@@ -73,7 +73,7 @@
   $$('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (!(k in AR)) AR[k] = el.innerHTML; });
   $$('[data-i18n-list]').forEach(function (el) { AR[el.getAttribute('data-i18n-list')] = $$('li', el).map(function (li) { return li.textContent; }); });
   AR.cur_sa = 'ريال / شهر';
-  var lang = store('ast-lang') === 'en' ? 'en' : 'ar';
+  var lang = store('ast-lang2') === 'ar' ? 'ar' : 'en';
   var region = 'eg';
 
   /* ---------------- RIBBONS (one language at a time) ---------------- */
@@ -115,7 +115,7 @@
     $('#langBtn').setAttribute('aria-label', l === 'en' ? 'التبديل للعربية' : 'Switch to English');
     d.title = l === 'en' ? 'Asterra Ads — Independent creative agency' : 'Asterra Ads | أستيرا أدز — وكالة تسويق وإبداع';
     heroSplit(); buildRibbons(); renderWork(); renderStats(); setRegion(region, false); placePill();
-    store('ast-lang', l);
+    store('ast-lang2', l);
     if (animate && hasG && !reduce) {
       splitAll(); $$('.split .w>span').forEach(function (s) { gsap.set(s, { yPercent: 0 }); });
       heroWordsIn(0);
