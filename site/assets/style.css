@@ -154,6 +154,8 @@ html[lang="en"] .svc-list h3{font:700 italic clamp(28px,3vw,44px)/1 var(--fl);te
 
 /* ribbons */
 .ribbons{position:relative;height:clamp(150px,15vw,220px);overflow:hidden;direction:ltr}
+.ribbons-top{background:#050B2E;margin-top:-1px}
+.ribbons-top .rb1{z-index:1}.ribbons-top .rb2{z-index:2}
 .rb{position:absolute;left:-6%;right:-6%;top:50%;padding:12px 0;box-shadow:0 14px 40px rgba(5,11,46,.35)}
 .rb1{background:#1F3FE0;color:#fff;transform:translateY(-50%) rotate(-3.2deg);z-index:2}
 .rb2{background:#00B8F0;color:#050B2E;transform:translateY(-50%) rotate(3.2deg)}
@@ -336,7 +338,7 @@ html[lang="ar"] .ftr h4{font:700 15px/1 "Alexandria";letter-spacing:0}
   .ribbons{height:170px}.rb{padding:7px 0}.rb1{transform:translateY(-50%) rotate(-7deg)}.rb2{transform:translateY(-50%) rotate(7deg)}
   .brand-sep,.brand-t{display:none}.brand img{height:40px}
   .hero{padding-top:96px}
-  .hero-frame{aspect-ratio:1/1;max-height:none}.hero-img{height:122%;object-position:58% 0}
+  .hero-frame{aspect-ratio:auto;max-height:none}.hero-img{position:relative;inset:auto;display:block;width:100%;height:auto;object-fit:contain;transform:none!important}.hero-shade{background:linear-gradient(180deg,#050B2E 0%,rgba(5,11,46,0) 10%)}
   .hero-side{justify-items:start;width:100%;grid-template-columns:1fr auto;align-items:center}
   .hero-explore{padding:11px 18px;font-size:14px}.hero-sub{font-size:12px;letter-spacing:.2em;white-space:nowrap}
   .svc-list li{grid-template-columns:48px 1fr;padding:22px 0}

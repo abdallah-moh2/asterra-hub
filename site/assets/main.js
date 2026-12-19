@@ -332,7 +332,7 @@
   // light sweep loop + Ken Burns + scroll parallax
   gsap.to('.hero-sweep', { xPercent: 60, duration: 2.4, ease: 'power2.inOut', repeat: -1, repeatDelay: 5, delay: 6, immediateRender: false, startAt: { xPercent: -60 } });
 
-  gsap.fromTo('.hero-img', { yPercent: 0 }, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.hero-frame', start: 'top bottom', end: 'bottom top', scrub: true } });
+  if (innerWidth > 640) gsap.fromTo('.hero-img', { yPercent: 0 }, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.hero-frame', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.fromTo('.hero-frame', { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: 'inset(0% 3% 6% 3% round 22px)', ease: 'none', scrollTrigger: { trigger: '.hero-frame', start: 'center center', end: 'bottom top', scrub: true } });
   gsap.fromTo('.hero-frame', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut', delay: intro ? 3.2 * (seen ? .55 : 1) : .2, immediateRender: false });
 
@@ -370,16 +370,19 @@
 
   // ribbons: built in buildRibbons(); speed + skew react to scroll velocity
   buildRibbons();
-  var skewTo = gsap.quickTo('.ribbons .rb .mq-row', 'skewX', { duration: .5, ease: 'power3' });
-  ScrollTrigger.create({
-    trigger: '.ribbons', start: 'top bottom', end: 'bottom top',
-    onUpdate: function (s) {
-      var v = gsap.utils.clamp(-12, 12, s.getVelocity() / -140); skewTo(v);
-      $$('.ribbons .mq-row').forEach(function (r) { if (r.__tw) r.__tw.timeScale(1 + Math.abs(v) / 2.5); });
-    }
+  $$('.ribbons').forEach(function (sec) {
+    var rows = $$('.mq-row', sec);
+    var skewTo = gsap.quickTo(rows, 'skewX', { duration: .5, ease: 'power3' });
+    ScrollTrigger.create({
+      trigger: sec, start: 'top bottom', end: 'bottom top',
+      onUpdate: function (s) {
+        var v = gsap.utils.clamp(-12, 12, s.getVelocity() / -140); skewTo(v);
+        rows.forEach(function (r) { if (r.__tw) r.__tw.timeScale(1 + Math.abs(v) / 2.5); });
+      }
+    });
+    gsap.fromTo($('.rb1 .mq-row', sec), { xPercent: 8 }, { xPercent: -8, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo($('.rb2 .mq-row', sec), { xPercent: -8 }, { xPercent: 8, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
-  gsap.fromTo('.rb1 .mq-row', { xPercent: 8 }, { xPercent: -8, ease: 'none', scrollTrigger: { trigger: '.ribbons', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.fromTo('.rb2 .mq-row', { xPercent: -8 }, { xPercent: 8, ease: 'none', scrollTrigger: { trigger: '.ribbons', start: 'top bottom', end: 'bottom top', scrub: true } });
 
   // work grid motion
   function workMotion() {
