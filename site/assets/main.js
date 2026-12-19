@@ -112,6 +112,7 @@
       var arr = T[el.getAttribute('data-i18n-list')]; if (arr) el.innerHTML = arr.map(function (t) { return '<li>' + t + '</li>'; }).join('');
     });
     $('#langBtn').textContent = l === 'en' ? 'ع' : 'EN';
+    $('#menuBtn').setAttribute('aria-label', l === 'en' ? 'Menu' : 'القائمة'); $('.skip').textContent = l === 'en' ? 'Skip to content' : 'تخطي للمحتوى';
     $('#langBtn').setAttribute('aria-label', l === 'en' ? 'التبديل للعربية' : 'Switch to English');
     d.title = l === 'en' ? 'Asterra Ads — Independent creative agency' : 'Asterra Ads | أستيرا أدز — وكالة تسويق وإبداع';
     heroSplit(); buildRibbons(); renderWork(); renderStats(); setRegion(region, false); placePill();
