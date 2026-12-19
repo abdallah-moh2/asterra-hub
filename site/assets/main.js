@@ -73,6 +73,31 @@
   var lang = store('ast-lang') === 'en' ? 'en' : 'ar';
   var region = 'eg';
 
+  /* ---------------- RIBBONS (one language at a time) ---------------- */
+  var RIB = {
+    ar: [['هوية بصرية', 'ريلز', 'محتوى', 'سوشيال ميديا'], ['إعلانات ممولة', 'تصوير', 'مواقع', 'استراتيجية']],
+    en: [['BRANDING', 'REELS', 'CONTENT', 'SOCIAL MEDIA'], ['PAID ADS', 'PRODUCTION', 'WEBSITES', 'STRATEGY']]
+  };
+  function buildRibbons() {
+    $$('.ribbons .mq-row').forEach(function (row) {
+      var words = RIB[lang][+row.dataset.set], one = words.concat(words).map(function (w) { return '<span>' + w + '</span><b>✦</b>'; }).join('');
+      var track = '<div class="mq-track' + (lang === 'ar' ? ' ar' : '') + '" dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '">' + one + '</div>';
+      row.innerHTML = track + track + track + track;
+      if (row.__tw) row.__tw.kill();
+      if (hasG && !reduce) {
+        var rev = row.classList.contains('rev');
+        row.__tw = gsap.fromTo($$('.mq-track', row), { xPercent: rev ? -100 : 0 }, { xPercent: rev ? 0 : -100, duration: 34, ease: 'none', repeat: -1 });
+      }
+    });
+  }
+
+  /* ---------------- HERO TITLE: split into words ---------------- */
+  function heroSplit() {
+    $$('.hero-title .ln').forEach(function (ln) {
+      ln.innerHTML = ln.textContent.trim().split(/\s+/).map(function (w) { return '<span class="hw"><span>' + w + '</span></span>'; }).join(' ');
+    });
+  }
+
   function applyLang(l, animate) {
     lang = l; var T = l === 'en' ? EN : AR;
     root.lang = l; root.dir = l === 'en' ? 'ltr' : 'rtl';
@@ -86,10 +111,11 @@
     $('#langBtn').textContent = l === 'en' ? 'ع' : 'EN';
     $('#langBtn').setAttribute('aria-label', l === 'en' ? 'التبديل للعربية' : 'Switch to English');
     d.title = l === 'en' ? 'Asterra Ads — Independent creative agency' : 'Asterra Ads | أستيرا أدز — وكالة تسويق وإبداع';
-    renderWork(); renderStats(); setRegion(region, false); placePill();
+    heroSplit(); buildRibbons(); renderWork(); renderStats(); setRegion(region, false); placePill();
     store('ast-lang', l);
     if (animate && hasG && !reduce) {
       splitAll(); $$('.split .w>span').forEach(function (s) { gsap.set(s, { yPercent: 0 }); });
+      heroWordsIn(0);
       gsap.fromTo('main, .hdr .nav', { opacity: 0 }, { opacity: 1, duration: .6, ease: 'power2.out' });
       ScrollTrigger.refresh();
     }
@@ -237,8 +263,15 @@
   }
 
   // ---------- INTRO + HERO ----------
-  var heroTitleWords = $$('.hero-title .ln'), heroImg = $('.hero-img');
-  gsap.set(heroTitleWords, { yPercent: 110, opacity: 0 });
+  var heroImg = $('.hero-img');
+  function heroWordsIn(delay) {
+    var ws = $$('.hero-title .hw>span');
+    gsap.killTweensOf(ws);
+    gsap.fromTo(ws, { yPercent: 120, rotateX: -85, opacity: 0, filter: 'blur(10px)', transformOrigin: '50% 100%' },
+      { yPercent: 0, rotateX: 0, opacity: 1, filter: 'blur(0px)', duration: 1.2, stagger: .07, ease: 'expo.out', delay: delay || 0 });
+    gsap.fromTo('.hero-title .ln2', { '--u': 0 }, { '--u': 1, duration: 1.2, ease: 'expo.inOut', delay: (delay || 0) + .5 });
+  }
+  gsap.set('.hero-title .hw>span', { yPercent: 120, opacity: 0 });
   gsap.set(['.hero-kicker', '.hero-sub', '.hero-explore'], { opacity: 0, y: 24 });
   gsap.set('.hdr', { yPercent: -120 });
   gsap.set(heroImg, { scale: 1.35 });
@@ -270,11 +303,20 @@
   } else tl.to(heroImg, { scale: 1.08, duration: 1.8, ease: 'expo.out' });
   tl.to('.hdr', { yPercent: 0, duration: 1, ease: 'expo.out' }, '-=1.6')
     .to('.hero-kicker', { opacity: 1, y: 0, duration: .9, ease: 'expo.out' }, '-=1.4')
-    .to(heroTitleWords, { yPercent: 0, opacity: 1, duration: 1.1, stagger: .12, ease: 'expo.out' }, '-=1.2')
+    .add(function () { heroWordsIn(0); }, '-=1.3')
     .to(['.hero-sub', '.hero-explore'], { opacity: 1, y: 0, duration: .9, stagger: .1, ease: 'expo.out' }, '-=.8')
     .fromTo('.hero-sweep', { xPercent: -60 }, { xPercent: 60, duration: 1.8, ease: 'power2.inOut' }, '-=1.2');
-  // hero text lines need overflow mask
-  heroTitleWords.forEach(function (l) { var w = d.createElement('span'); w.style.cssText = 'display:block;overflow:hidden;padding-bottom:.08em'; l.parentNode.insertBefore(w, l); w.appendChild(l); });
+  // hero title: idle wave + mouse tilt + scroll spread
+  gsap.delayedCall(9, function wave() {
+    gsap.to('.hero-title .hw>span', { yPercent: -14, duration: .35, ease: 'power2.out', stagger: .05, yoyo: true, repeat: 1 });
+    gsap.delayedCall(7, wave);
+  });
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    var tx = gsap.quickTo('.hero-title', 'rotateY', { duration: .8, ease: 'power3' }), ty = gsap.quickTo('.hero-title', 'rotateX', { duration: .8, ease: 'power3' });
+    gsap.set('.hero-title', { transformPerspective: 900 });
+    $('.hero').addEventListener('mousemove', function (e) { tx((e.clientX / innerWidth - .5) * 10); ty(-(e.clientY / innerHeight - .5) * 8); });
+  }
+  gsap.to('.hero-title', { scale: .94, opacity: .2, y: -30, filter: 'blur(4px)', ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '60% top', scrub: true } });
 
   // light sweep loop + Ken Burns + scroll parallax
   gsap.to('.hero-sweep', { xPercent: 60, duration: 2.4, ease: 'power2.inOut', repeat: -1, repeatDelay: 5, delay: 6, immediateRender: false, startAt: { xPercent: -60 } });
@@ -315,22 +357,18 @@
     });
   }
 
-  // marquee: infinite + scroll-velocity skew
-  $$('.mq-row').forEach(function (row) {
-    var t = $('.mq-track', row);
-    for (var i = 0; i < 3; i++) row.appendChild(t.cloneNode(true));
-    var rev = row.classList.contains('rev');
-    var tw = gsap.fromTo($$('.mq-track', row), { xPercent: rev ? -100 : 0 }, { xPercent: rev ? 0 : -100, duration: 28, ease: 'none', repeat: -1 });
-    row.__tw = tw;
-  });
-  var skewTo = gsap.quickTo('.mq-track', 'skewX', { duration: .5, ease: 'power3' });
+  // ribbons: built in buildRibbons(); speed + skew react to scroll velocity
+  buildRibbons();
+  var skewTo = gsap.quickTo('.ribbons .rb .mq-row', 'skewX', { duration: .5, ease: 'power3' });
   ScrollTrigger.create({
-    trigger: '.marquee', start: 'top bottom', end: 'bottom top',
+    trigger: '.ribbons', start: 'top bottom', end: 'bottom top',
     onUpdate: function (s) {
-      var v = gsap.utils.clamp(-14, 14, s.getVelocity() / -120); skewTo(v);
-      $$('.mq-row').forEach(function (r) { r.__tw.timeScale(1 + Math.abs(v) / 3); });
+      var v = gsap.utils.clamp(-12, 12, s.getVelocity() / -140); skewTo(v);
+      $$('.ribbons .mq-row').forEach(function (r) { if (r.__tw) r.__tw.timeScale(1 + Math.abs(v) / 2.5); });
     }
   });
+  gsap.fromTo('.rb1 .mq-row', { xPercent: 8 }, { xPercent: -8, ease: 'none', scrollTrigger: { trigger: '.ribbons', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.rb2 .mq-row', { xPercent: -8 }, { xPercent: 8, ease: 'none', scrollTrigger: { trigger: '.ribbons', start: 'top bottom', end: 'bottom top', scrub: true } });
 
   // work grid motion
   function workMotion() {
