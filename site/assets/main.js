@@ -9,7 +9,10 @@
 
   /* ---------------- NUMBERS (fill in when real figures are ready; empty = hidden) ---------------- */
   var STATS = [
-    // { n: 120, suffix: '+', ar: 'عميل', en: 'Clients' },
+    { n: 50, unit: '+', ar: 'عميل وثقوا فينا في مصر والسعودية', en: 'Clients who trusted us across Egypt & KSA', tag_ar: 'عميل', tag_en: 'CLIENTS' },
+    { n: 10, unit: 'M+', ar: 'مشاهدة على المحتوى اللي عملناه', en: 'Views on the content we created', tag_ar: 'مشاهدة', tag_en: 'VIEWS' },
+    { n: 10, unit: '+', ar: 'حملة قوية من الفكرة للنتيجة', en: 'Power campaigns, idea to results', tag_ar: 'حملة', tag_en: 'CAMPAIGNS' },
+    { n: 5, unit: 'M', ar: 'جنيه إجمالي مبيعات حققناها لعملائنا', en: 'EGP in total sales for our clients', tag_ar: 'جنيه مبيعات', tag_en: 'EGP SALES' }
   ];
 
   /* ---------------- WORK ---------------- */
@@ -33,7 +36,7 @@
     about_h: 'Asterra is an independent creative agency <em>building brands that grow.</em>',
     about_p1: 'We work with doctors, clinics and companies across Egypt, Saudi Arabia and the Arab world. We understand how customers choose — and turn that into identity, content and ads that perform.',
     about_p2: 'From idea to shoot to design to ads to measurement: everything under one roof.',
-    about_cta: 'Book a 15-minute call →',
+    about_cta: 'Book a 15-minute call →', st_h: 'Numbers that <em>speak for us.</em>',
     svc_h: 'Every service. One house.',
     s1: 'Brand identity & design', s1p: 'Posts, identity and print design that set you apart.',
     s2: 'Reels & video', s2p: 'Fast-paced short video with sound and effects that hold attention.',
@@ -166,9 +169,17 @@
 
   /* ---------------- STATS ---------------- */
   function renderStats() {
-    var s = $('#stats'); if (!STATS.length) { s.hidden = true; return; }
-    s.hidden = false;
-    $('#statsGrid').innerHTML = STATS.map(function (x) { return '<div class="stat"><b data-n="' + x.n + '" data-s="' + (x.suffix || '') + '">0</b><span>' + (lang === 'en' ? x.en : x.ar) + '</span></div>'; }).join('');
+    $('#statsGrid').innerHTML = STATS.map(function (x, i) {
+      var digits = String(x.n).split('').map(function (dg) {
+        var col = ''; for (var r = 0; r < 3; r++) for (var k = 0; k < 10; k++) col += '<i>' + k + '</i>';
+        return '<span class="od" data-d="' + dg + '"><span class="od-in">' + col + '</span><span class="od-final">' + dg + '</span></span>';
+      }).join('');
+      return '<article class="st-card"><span class="st-glow" aria-hidden="true"></span>' +
+        '<span class="st-idx" dir="ltr">0' + (i + 1) + ' / ' + (lang === 'en' ? x.tag_en : x.tag_ar) + '</span>' +
+        '<div class="st-num" dir="ltr" aria-label="' + x.n + x.unit + '">' + digits + '<span class="st-unit">' + x.unit + '</span></div>' +
+        '<span class="st-bar" aria-hidden="true"></span><p>' + (lang === 'en' ? x.en : x.ar) + '</p></article>';
+    }).join('');
+    if (hasG && !reduce && window.ScrollTrigger && root.classList.contains('js-ready')) statsMotion(true);
   }
 
   /* ---------------- PRICING ---------------- */
@@ -389,11 +400,43 @@
     p.addEventListener('mouseleave', function () { gsap.to(p, { rotateX: 0, rotateY: 0, duration: .8, ease: 'elastic.out(1,.5)' }); });
   });
 
-  // stats counters
-  $$('.stat b').forEach(function (b) {
-    var o = { v: 0 };
-    ScrollTrigger.create({ trigger: b, start: 'top 88%', once: true, onEnter: function () { gsap.to(o, { v: +b.dataset.n, duration: 2, ease: 'power3.out', onUpdate: function () { b.textContent = fmt(o.v) + b.dataset.s; } }); } });
-  });
+  // ---------- STATS: odometer roll + pops + glow ----------
+  function playStats() {
+    var cards = $$('.st-card');
+    gsap.killTweensOf(cards);
+    cards.forEach(function (c, i) {
+      var t = gsap.timeline({ delay: i * .14 });
+      t.fromTo(c, { y: 90, rotateX: -35, opacity: 0, transformPerspective: 1000, transformOrigin: '50% 100%' }, { y: 0, rotateX: 0, opacity: 1, duration: 1.1, ease: 'expo.out' })
+       .add(function () {}, '<');
+      $$('.od', c).forEach(function (od, j) {
+        var d = +od.dataset.d, inn = $('.od-in', od);
+        od.classList.remove('done');
+        // roll through two full loops and land on the digit (30 rows)
+        t.fromTo(inn, { yPercent: 0 }, { yPercent: -((20 + d) / 30) * 100, duration: 1.8 + j * .35, ease: 'expo.inOut', onComplete: function () { od.classList.add('done'); } }, .15);
+      });
+      t.fromTo($('.st-unit', c), { scale: 0, rotate: -25, opacity: 0 }, { scale: 1, rotate: 0, opacity: 1, duration: .8, ease: 'back.out(3)' }, 1.5)
+       .fromTo($('.st-bar', c), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'expo.inOut' }, 1.3)
+       .fromTo($('p', c), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'expo.out' }, 1.6)
+       .fromTo($('.st-glow', c), { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .5, ease: 'power2.out', yoyo: true, repeat: 1 }, 1.9);
+    });
+  }
+  function statsMotion(replayNow) {
+    if (replayNow) { playStats(); return; }
+    gsap.set('.st-card', { opacity: 0 });
+    ScrollTrigger.create({ trigger: '#stats', start: 'top 70%', onEnter: playStats, onEnterBack: playStats });
+    gsap.fromTo('.st-orb', { scale: .6 }, { scale: 1.3, ease: 'none', scrollTrigger: { trigger: '#stats', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo('.st-grid-bg', { yPercent: -10 }, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '#stats', start: 'top bottom', end: 'bottom top', scrub: true } });
+    var sec = $('#stats'), orb = $('.st-orb');
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      var ox = gsap.quickTo(orb, 'x', { duration: 1.2, ease: 'power3' }), oy = gsap.quickTo(orb, 'y', { duration: 1.2, ease: 'power3' });
+      sec.addEventListener('mousemove', function (e) { var r = sec.getBoundingClientRect(); ox(e.clientX - r.left - r.width / 2); oy(e.clientY - r.top - r.height / 2); });
+      sec.addEventListener('mousemove', function (e) {
+        $$('.st-card', sec).forEach(function (c) { var r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+      });
+    }
+  }
+  statsMotion(false);
+  root.classList.add('js-ready');
 
   // CTA
   gsap.fromTo('.cta-in', { scale: .88 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.cta', start: 'top bottom', end: 'center center', scrub: true } });
