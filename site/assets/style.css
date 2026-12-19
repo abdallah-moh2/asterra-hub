@@ -308,7 +308,7 @@ html[lang="ar"] .ftr h4{font:700 15px/1 "Alexandria";letter-spacing:0}
   .ftr a,.ftr span{font-size:14px}
   .hero-title{font-size:clamp(26px,7.4vw,32px)}
   html[lang="en"] .hero-title{font-size:clamp(32px,9vw,42px)}
-  .ribbons{height:120px}.rb{padding:8px 0}
+  .ribbons{height:170px}.rb{padding:7px 0}.rb1{transform:translateY(-50%) rotate(-7deg)}.rb2{transform:translateY(-50%) rotate(7deg)}
   .brand-sep,.brand-t{display:none}.brand img{height:40px}
   .hero{padding-top:96px}
   .hero-frame{aspect-ratio:1/1;max-height:none}.hero-img{height:122%;object-position:58% 0}
