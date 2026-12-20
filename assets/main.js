@@ -25,7 +25,8 @@
     { u: '255986957/Quick-Quote-Marine-Services-Social-Media-Campaign', i: '7efbe4255986957.Y3JvcCw4MDgsNjMyLDAsMA.png', en: 'Quick Quote · Marine Services', ar: 'Quick Quote للخدمات البحرية', car: 'حملة سوشيال ميديا', cen: 'Social media campaign', big: false },
     { u: '253841157/Smart-Lawyer-Legal-SaaS-Brand-Identity', i: 'd52f0d253841157.Y3JvcCw4MDgsNjMyLDAsMA.png', en: 'Smart Lawyer', ar: 'Smart Lawyer', car: 'هوية بصرية', cen: 'Brand identity', big: false },
     { u: '252713199/CACAO-Premium-Chocolate-Branding', i: 'a3109b252713199.Y3JvcCwxOTYzLDE1MzYsNDAzLDA.png', en: 'CACAO | Premium Chocolate', ar: 'CACAO | شوكولاتة فاخرة', car: 'هوية بصرية', cen: 'Brand identity', big: false },
-    { u: '253842417/KUBA-E-Commerce-Brand-Guidelines-Visual-Identity', i: 'f327e7253842417.Y3JvcCw4MDgsNjMyLDAsMA.png', en: 'KUBA | E-Commerce Brand', ar: 'KUBA | متجر إلكتروني', car: 'هوية ودليل براند', cen: 'Brand guidelines', big: false }
+    { u: '253842417/KUBA-E-Commerce-Brand-Guidelines-Visual-Identity', i: 'f327e7253842417.Y3JvcCw4MDgsNjMyLDAsMA.png', en: 'KUBA | E-Commerce Brand', ar: 'KUBA | متجر إلكتروني', car: 'هوية ودليل براند', cen: 'Brand guidelines', big: false },
+    { u: '248915053/Top-Logistics-Global-Freight-Branding', i: 'da9dab248915053.Y3JvcCwxMjc4LDEwMDAsNzUsMA.png', en: 'Top Logistics | Global Freight', ar: 'Top Logistics | شحن دولي', car: 'هوية بصرية', cen: 'Brand identity', big: false }
   ];
 
   /* ---------------- I18N ---------------- */
