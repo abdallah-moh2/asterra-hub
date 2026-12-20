@@ -20,7 +20,6 @@
   var WORK = [
     { u: '259185661/Vodafone-The-Power-of-Saving', i: '710338259185661.Y3JvcCwxMzgwLDEwODAsMjcwLDA.png', en: 'Vodafone | The Power of Saving', ar: 'Vodafone | قوة التوفير', car: 'حملة إعلانية', cen: 'Ad campaign', big: true },
     { u: '254677301/OREO-CAMPAIGN-Take-The-Day-Take-OREO', i: '0b83c6254677301.Y3JvcCwxNTY0LDEyMjMsMjcsMA.png', en: 'OREO | Take The Day… Take OREO', ar: 'OREO | خد اليوم… خد أوريو', car: 'حملة إعلانية', cen: 'Ad campaign', big: false },
-    { u: '249953367/Folk-Proverbs-Cinematic-Visual-Reimagining', i: 'e45085249953367.Y3JvcCwyNTU2LDIwMDAsMCww.png', en: 'Folk Proverbs', ar: 'الأمثال الشعبية', car: 'آرت دايركشن سينمائي', cen: 'Cinematic art direction', big: false },
     { u: '248334993/Jusoor-Al-Jazeera-Contracting-Social-Media-Design', i: '60a36f248334993.Y3JvcCwxNzY0LDEzODAsMCww.png', en: 'Jusoor Al-Jazeera Contracting', ar: 'جسور الجزيرة للمقاولات', car: 'سوشيال ميديا · السعودية', cen: 'Social media · KSA', big: false },
     { u: '247576167/SOCIAL-MEDIA-DESIGN-DENTAL-CLINIC', i: 'b183ac247576167.Y3JvcCwxMjc4LDEwMDAsNzIsMA.png', en: 'Dental Clinic', ar: 'عيادة أسنان', car: 'سوشيال ميديا طبي', cen: 'Medical social media', big: false },
     { u: '255986957/Quick-Quote-Marine-Services-Social-Media-Campaign', i: '7efbe4255986957.Y3JvcCw4MDgsNjMyLDAsMA.png', en: 'Quick Quote · Marine Services', ar: 'Quick Quote للخدمات البحرية', car: 'حملة سوشيال ميديا', cen: 'Social media campaign', big: false },

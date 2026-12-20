@@ -171,6 +171,7 @@ html[lang="en"] .svc-list h3{font:700 italic clamp(28px,3vw,44px)/1 var(--fl);te
 .work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.4vw,22px)}
 .wk{position:relative;display:block;overflow:hidden;border-radius:8px;background:var(--chip);aspect-ratio:808/632;text-decoration:none;color:#fff;isolation:isolate}
 .wk.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.wk:nth-child(8):last-child{grid-column:span 2;aspect-ratio:auto}
 .wk img{position:absolute;inset:-8% 0 auto 0;width:100%;height:116%;object-fit:cover;transform:scale(1.08);transition:transform 1.2s var(--ease),filter .6s}
 .wk:hover img{transform:scale(1.0)}
 .wk::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,11,46,0) 45%,rgba(5,11,46,.92));opacity:.85;transition:opacity .5s;z-index:1}
@@ -344,7 +345,7 @@ html[lang="ar"] .ftr h4{font:700 15px/1 "Alexandria";letter-spacing:0}
   .svc-list li{grid-template-columns:48px 1fr;padding:22px 0}
   .svc-list i{font-size:18px}
   .steps{grid-template-columns:1fr}.step{border-inline-start:0;padding-inline:0;border-bottom:1px solid var(--line);padding-bottom:26px}
-  .work-grid{grid-template-columns:1fr}.wk.big{grid-column:auto}.wk-go{transform:none;width:38px;height:38px}
+  .work-grid{grid-template-columns:1fr}.wk.big,.wk:nth-child(8):last-child{grid-column:auto;aspect-ratio:808/632}.wk-go{transform:none;width:38px;height:38px}
   .seg button{padding:9px 14px;font-size:14px}
   .ftr-bot{flex-direction:column}
   .lightbox{padding:16px}
