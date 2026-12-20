@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>إحصائيات موقع أستيرا</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('ast-dash-theme');if(t)document.documentElement.dataset.theme=t;localStorage.setItem('ast-notrack','1')}catch(e){}</script>
+<style>
+:root{color-scheme:dark;
+  --bg:#070c26;--bg2:#0c1335;--card:#111a44;--card2:#16205200;--ink:#e9edff;--mut:#9ba5cf;--faint:#6f79a6;--line:#212c60;--grid:#1c2656;
+  --s1:#4f6bff;--s2:#06a6dc;--s3:#e76624;--ok:#20c167;--okbg:rgb(32 193 103/.14);--bad:#ff6b7d;--badbg:rgb(255 107 125/.13);
+  --hero:linear-gradient(135deg,#1f3fe0 0%,#0a1550 100%);--sh:0 1px 0 rgb(255 255 255/.03) inset,0 10px 30px rgb(0 0 0/.25)}
+:root[data-theme=light]{color-scheme:light;
+  --bg:#f3f5fc;--bg2:#e9edf9;--card:#ffffff;--ink:#0b1233;--mut:#56608a;--faint:#8b93b6;--line:#e1e6f6;--grid:#edf0f9;
+  --s1:#1f3fe0;--s2:#0090c2;--s3:#f47230;--ok:#0e8a45;--okbg:rgb(18 161 80/.1);--bad:#c92a3f;--badbg:rgb(224 54 75/.09);
+  --sh:0 1px 2px rgb(10 21 80/.05),0 6px 20px rgb(10 21 80/.06)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+.num,.kv,.big{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(14px,2.4vw,28px)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:68px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+.brand img{width:36px;height:36px}
+.brand b{font:700 17px/1.2 "Readex Pro",sans-serif;display:block}
+.brand small{color:var(--mut);font-size:12.5px}
+.livepill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--okbg);color:var(--ok)}
+.livepill.off{background:var(--bg2);color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;position:relative;flex:none}
+.livepill:not(.off) .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid currentColor;animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{transform:scale(.5);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.sp{flex:1}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 13px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:11px;min-width:40px;min-height:40px;display:inline-grid;place-items:center;cursor:pointer;text-decoration:none;font-size:14px;padding:0 12px;font-weight:600}
+.ib svg{width:18px;height:18px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--s2);outline-offset:2px}
+/* layout */
+main{padding-block:22px 60px;display:grid;gap:16px}
+.grid{display:grid;gap:16px}
+.g-kpi{grid-template-columns:repeat(6,minmax(0,1fr))}
+.g-21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.g-11{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-111{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:1180px){.g-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.g-111{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.g-21,.g-11,.g-111{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.g-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button{padding:6px 9px;font-size:13px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:var(--sh);min-width:0}
+.ph{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ph h2{margin:0;font:600 16px/1.3 "Readex Pro",sans-serif}
+.ph p{margin:0;color:var(--mut);font-size:13px}
+.ph .sp{flex:1}
+.lnk{border:0;background:none;color:var(--mut);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px}
+/* KPI */
+.kpi{padding:16px 16px 14px;display:flex;flex-direction:column;gap:4px}
+.kpi .kl{color:var(--mut);font-size:13.5px;font-weight:500}
+.kpi .kv{font-size:clamp(26px,2.4vw,34px);font-weight:600;line-height:1.15;letter-spacing:-.01em}
+.kpi .kd{font-size:12.5px;color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.delta{font-weight:600;border-radius:6px;padding:0 6px;font-family:"Readex Pro",sans-serif;direction:ltr;unicode-bidi:isolate}
+.delta.up{color:var(--ok);background:var(--okbg)}.delta.down{color:var(--bad);background:var(--badbg)}.delta.flat{background:var(--bg2)}
+.kpi.live{background:var(--hero);border-color:transparent;color:#fff}
+.kpi.live .kl,.kpi.live .kd{color:rgb(255 255 255/.78)}
+.kpi.live .kv{display:flex;align-items:center;gap:10px}
+.kpi.live .dot{color:#46e08c;width:10px;height:10px}
+.kpi.live .dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid currentColor;animation:ping 1.8s ease-out infinite}
+/* chart */
+.chart{position:relative;direction:ltr}
+.chart svg{display:block;width:100%;overflow:visible}
+.tlp{display:flex;flex-direction:column}
+#timeline{flex:1;min-height:290px}
+#timeline svg{position:absolute;inset:0;height:100%}
+.ax text{fill:var(--faint);font:11.5px "Readex Pro",sans-serif}
+.ax line{stroke:var(--grid)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;box-shadow:var(--sh);white-space:nowrap;direction:rtl;opacity:0;transition:opacity .12s;z-index:5}
+.tip b{display:block;font-weight:600;margin-bottom:2px}
+.tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+/* bars */
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:minmax(84px,34%) 1fr;align-items:center;gap:10px;font-size:13.5px}
+.bar .bl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .bt{position:relative;height:26px;display:flex;align-items:center;gap:8px}
+.bar .bf{height:100%;min-width:3px;border-radius:4px 0 0 4px;background:var(--s1);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar .bv{font-family:"Readex Pro",sans-serif;font-size:13px;white-space:nowrap;color:var(--ink)}
+.bar .bv small{color:var(--mut);font-size:12px;margin-inline-start:4px}
+.bar.s2 .bf{background:var(--s2)}
+.empty{color:var(--mut);font-size:14px;padding:18px 4px;text-align:center}
+/* hours */
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:130px;direction:ltr;position:relative}
+.hours .h{background:var(--s2);border-radius:4px 4px 0 0;min-height:2px;cursor:default;transition:height .5s cubic-bezier(.2,.8,.2,1),opacity .15s}
+.hours:hover .h{opacity:.55}.hours .h:hover{opacity:1}
+.hx{display:grid;grid-template-columns:repeat(24,1fr);direction:ltr;font:11px "Readex Pro",sans-serif;color:var(--faint);margin-top:6px}
+.hx span{text-align:center}
+/* segmented device bar */
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;gap:2px;direction:rtl}
+.stack span{display:grid;place-items:center;color:#fff;font:600 12.5px "Readex Pro",sans-serif;min-width:2px;transition:flex-grow .5s}
+.sleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--mut)}
+.sleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.mini{background:var(--bg2);border-radius:12px;padding:10px 12px}
+.mini small{color:var(--mut);font-size:12.5px;display:block}
+.mini b{font:600 18px "Readex Pro",sans-serif}
+/* live */
+.sitemap{display:grid;gap:4px;margin-bottom:14px}
+.sm{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:10px;background:var(--bg2);font-size:13.5px;transition:background .3s}
+.sm.on{background:color-mix(in srgb,var(--s1) 22%,var(--bg2))}
+.sm .smn{flex:1}
+.sm .dots{display:flex;gap:4px;direction:ltr}
+.sm .dots i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--okbg)}
+.sm .c{font:600 13px "Readex Pro",sans-serif;min-width:16px;text-align:center;color:var(--mut)}
+.sm.on .c{color:var(--ink)}
+.lv{display:grid;gap:6px;max-height:240px;overflow:auto}
+.lvi{display:flex;align-items:center;gap:9px;font-size:13px;padding:6px 2px;border-bottom:1px dashed var(--line)}
+.lvi:last-child{border:0}
+.lvi .ic{width:30px;height:30px;border-radius:9px;background:var(--bg2);display:grid;place-items:center;flex:none}
+.lvi .ic svg{width:16px;height:16px;color:var(--mut)}
+.lvi .tx{flex:1;min-width:0}
+.lvi .tx small{color:var(--mut);display:block;font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok);border-color:transparent;font-weight:600}
+.chip.w{background:color-mix(in srgb,var(--s1) 18%,transparent);border-color:transparent}
+/* feed + journeys */
+.feed{display:grid;gap:2px;max-height:430px;overflow:auto}
+.fi{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
+.fi:last-child{border:0}
+.fi .t{color:var(--faint);font-size:12px;min-width:58px;font-family:"Readex Pro",sans-serif}
+.fi.new{animation:flash 1.6s ease-out}
+@keyframes flash{from{background:color-mix(in srgb,var(--ok) 18%,transparent)}to{background:transparent}}
+.jr{padding:11px 2px;border-bottom:1px solid var(--line);display:grid;gap:7px}
+.jr:last-child{border:0}
+.jh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.jh b{color:var(--ink);font-weight:600}
+.path{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px}
+.path .arr{color:var(--faint);font-size:11px}
+.jlist{max-height:520px;overflow:auto}
+/* table */
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+.t th,.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start}
+.t th{color:var(--mut);font-weight:500}
+.t td.n{font-family:"Readex Pro",sans-serif}
+/* gate screens */
+.gate{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:30px 16px}
+.gate .box{max-width:460px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--sh);text-align:center}
+.gate h1{font:600 21px "Readex Pro",sans-serif;margin:12px 0 6px}
+.gate p{color:var(--mut);margin:0 0 18px}
+.gate form{display:grid;gap:10px;text-align:start}
+.inp{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;min-height:46px;font-size:16px}
+.btn{border:0;border-radius:11px;min-height:46px;padding:0 18px;font-weight:600;cursor:pointer;background:var(--s1);color:#fff;text-decoration:none;display:inline-grid;place-items:center}
+.btn.ghost{background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+.err{color:var(--bad);font-size:13.5px;min-height:1.2em}
+.banner{background:color-mix(in srgb,var(--s1) 16%,var(--card));border:1px solid var(--line);border-radius:14px;padding:11px 15px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+code{font-family:ui-monospace,monospace;background:var(--bg2);padding:1px 6px;border-radius:6px;font-size:13px}
+.steps{text-align:start;margin:0 0 18px;padding-inline-start:20px;color:var(--mut);display:grid;gap:6px}
+.skel{color:var(--mut);text-align:center;padding:80px 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../" title="رجوع لأستيرا هَب">
+      <img id="logo" src="../assets/mark-white.png" alt="">
+      <span><b>إحصائيات الموقع</b><small>asterra · زوار وتحركات لحظة بلحظة</small></span>
+    </a>
+    <span class="livepill off" id="livePill"><span class="dot"></span><span id="livePillT">بيتوصل…</span></span>
+    <span class="sp"></span>
+    <div class="seg" role="group" aria-label="الفترة" id="range">
+      <button data-r="today" aria-pressed="true">النهارده</button>
+      <button data-r="7" aria-pressed="false">٧ أيام</button>
+      <button data-r="30" aria-pressed="false">٣٠ يوم</button>
+      <button data-r="90" aria-pressed="false">٩٠ يوم</button>
+    </div>
+    <button class="ib" id="themeBtn" aria-label="تغيير الوضع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <a class="ib" href="../site/" target="_blank" rel="noopener">الموقع ↗</a>
+  </div>
+</header>
+
+<div id="gate" class="gate" hidden></div>
+<div id="loading" class="skel">بيحمّل البيانات…</div>
+
+<main class="wrap" id="app" hidden>
+  <div id="banners" class="grid"></div>
+
+  <section class="grid g-kpi" id="kpis" aria-label="الأرقام الأساسية"></section>
+
+  <section class="grid g-21">
+    <div class="panel tlp">
+      <div class="ph"><h2>الزيارات</h2><p id="tlSub"></p><span class="sp"></span>
+        <div class="legend"><span><i style="background:var(--s1)"></i>زيارات</span><span><i style="background:var(--s2)"></i>زوار</span></div>
+        <button class="lnk" id="tlTableBtn">عرض كجدول</button></div>
+      <div class="chart" id="timeline"></div>
+      <div id="tlTable" hidden></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>مين على الموقع دلوقتي</h2><span class="sp"></span><span class="chip" id="liveCount">0</span></div>
+      <div class="sitemap" id="sitemap"></div>
+      <div class="lv" id="liveList"></div>
+    </div>
+  </section>
+
+  <section class="grid g-11">
+    <div class="panel">
+      <div class="ph"><h2>الزوار وصلوا لحد فين في الموقع</h2><p>نسبة الزيارات اللي شافت كل قسم</p></div>
+      <div class="bars" id="reach"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>أكتر شغل اتفتح</h2><p>ضغطات على المشاريع (بتفتح على بيهانس)</p></div>
+      <div class="bars" id="works"></div>
+    </div>
+  </section>
+
+  <section class="grid g-111">
+    <div class="panel">
+      <div class="ph"><h2>جايين منين</h2><p>مصدر الزيارة · وكام واحد تواصل</p></div>
+      <div class="bars" id="sources"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>الأجهزة والبلاد</h2></div>
+      <div id="devices"></div>
+      <div class="bars" id="countries" style="margin-top:16px"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>أكتر الأزرار اللي اتضغطت</h2><p>تواصل · قوائم · أسئلة</p></div>
+      <div class="bars" id="buttons"></div>
+    </div>
+  </section>
+
+  <section class="grid g-11">
+    <div class="panel">
+      <div class="ph"><h2>أوقات الذروة</h2><p>الزيارات حسب الساعة (توقيت القاهرة) — أنسب وقت للنشر والإعلانات</p></div>
+      <div class="chart"><div class="hours" id="hours"></div><div class="hx" id="hx"></div><div class="tip" id="hoursTip"></div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>اللي بيحصل دلوقتي</h2><p>كل حركة على الموقع أول ما تحصل</p></div>
+      <div class="feed" id="feed"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><h2>رحلة كل زائر</h2><p>آخر الزيارات بالترتيب: دخل منين، اتحرك فين، وعمل إيه</p><span class="sp"></span>
+      <div class="seg" role="group" aria-label="فلتر الرحلات" id="jf">
+        <button data-f="all" aria-pressed="true">الكل</button>
+        <button data-f="contact" aria-pressed="false">اللي تواصلوا</button>
+        <button data-f="work" aria-pressed="false">فتحوا شغل</button>
+      </div></div>
+    <div class="jlist" id="journeys"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+var TZ = 'Africa/Cairo';
+var DEMO = new URLSearchParams(location.search).get('demo') === '1';
+
+/* ---------- names ---------- */
+var SECTIONS = [['top', 'الواجهة'], ['about', 'من إحنا'], ['stats', 'الأرقام'], ['services', 'الخدمات'], ['work', 'الشغل'], ['process', 'طريقة الشغل'], ['pricing', 'الباقات'], ['faq', 'الأسئلة'], ['contact', 'التواصل']];
+var SEC = {}; SECTIONS.forEach(function (s) { SEC[s[0]] = s[1]; });
+var SRC = { instagram: 'إنستجرام', facebook: 'فيسبوك', google: 'جوجل', whatsapp: 'واتساب', tiktok: 'تيك توك', linkedin: 'لينكدإن', behance: 'بيهانس', direct: 'مباشر / رابط', other: 'مواقع تانية', search: 'محركات بحث', x: 'X' };
+var CTA = { whatsapp: 'واتساب', email: 'إيميل', phone: 'اتصال', instagram: 'إنستجرام', behance: 'بيهانس', facebook: 'فيسبوك', tiktok: 'تيك توك' };
+var CONTACT = { whatsapp: 1, email: 1, phone: 1 };
+var DEV = { mobile: 'موبايل', desktop: 'كمبيوتر', tablet: 'تابلت' };
+var WORKN = [[/vodafone/i, 'Vodafone'], [/oreo/i, 'OREO'], [/folk/i, 'الأمثال الشعبية'], [/jusoor/i, 'جسور الجزيرة'], [/dental/i, 'عيادة الأسنان'], [/quick/i, 'Quick Quote'], [/lawyer/i, 'Smart Lawyer'], [/cacao/i, 'CACAO'], [/kuba/i, 'KUBA']];
+var workName = function (s) { for (var i = 0; i < WORKN.length; i++) if (WORKN[i][0].test(s || '')) return WORKN[i][1]; return String(s || '').replace(/-/g, ' '); };
+var TZC = { 'Africa/Cairo': 'مصر', 'Asia/Riyadh': 'السعودية', 'Asia/Dubai': 'الإمارات', 'Asia/Kuwait': 'الكويت', 'Asia/Qatar': 'قطر', 'Asia/Bahrain': 'البحرين', 'Asia/Muscat': 'عُمان', 'Asia/Amman': 'الأردن', 'Asia/Beirut': 'لبنان', 'Asia/Baghdad': 'العراق', 'Africa/Tripoli': 'ليبيا', 'Africa/Tunis': 'تونس', 'Africa/Algiers': 'الجزائر', 'Africa/Casablanca': 'المغرب', 'Africa/Khartoum': 'السودان', 'Asia/Damascus': 'سوريا', 'Asia/Gaza': 'فلسطين', 'Asia/Hebron': 'فلسطين', 'Asia/Aden': 'اليمن', 'Europe/Istanbul': 'تركيا' };
+var country = function (tz) { if (!tz) return 'غير معروف'; if (TZC[tz]) return TZC[tz]; if (/^Europe\//.test(tz)) return 'أوروبا'; if (/^America\//.test(tz)) return 'أمريكا'; if (/^Asia\//.test(tz)) return 'آسيا'; if (/^Africa\//.test(tz)) return 'أفريقيا'; return 'تاني'; };
+var ICON = {
+  mobile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
+  desktop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  tablet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/></svg>'
+};
+
+/* ---------- time (Cairo) ---------- */
+var partsF = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
+function cp(t) { var o = {}; partsF.formatToParts(new Date(t)).forEach(function (p) { o[p.type] = p.value; }); return { day: o.year + '-' + o.month + '-' + o.day, h: +o.hour % 24 }; }
+function tzOffset(t) { var f = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }); var o = {}; f.formatToParts(new Date(t)).forEach(function (p) { o[p.type] = +p.value || 0; }); return Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute, o.second) - Math.floor(t / 1000) * 1000; }
+function midnight(t) { var off = tzOffset(t); var local = t + off; return local - (((local % 86400000) + 86400000) % 86400000) - off; }
+var DAYF = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: TZ, day: 'numeric', month: 'short' });
+var TIMEF = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+function ago(t) { var s = Math.max(0, Math.round((Date.now() - t) / 1000)); if (s < 60) return 'من ' + s + ' ث'; if (s < 3600) return 'من ' + Math.round(s / 60) + ' د'; if (s < 86400) return 'من ' + Math.round(s / 3600) + ' س'; return DAYF.format(t); }
+function dur(s) { s = Math.round(s || 0); if (s < 60) return s + ' ث'; var m = Math.floor(s / 60), r = s % 60; return m + ':' + String(r).padStart(2, '0') + ' د'; }
+
+/* ---------- state ---------- */
+var S = { range: 'today', rows: [], live: {}, sb: null, filter: 'all', feed: [] };
+var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+
+/* theme */
+function setLogo() { $('#logo').src = document.documentElement.dataset.theme === 'light' ? '../assets/mark-navy.png' : '../assets/mark-white.png'; }
+setLogo();
+$('#themeBtn').onclick = function () { var t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; store('ast-dash-theme', t); setLogo(); render(); };
+
+/* ---------- gate screens ---------- */
+function gate(html) { $('#loading').hidden = true; $('#app').hidden = true; var g = $('#gate'); g.hidden = false; g.innerHTML = '<div class="box"><img src="../assets/favicon.png" width="52" height="52" alt="">' + html + '</div>'; }
+function loginScreen(msg) {
+  gate('<h1>الصفحة دي للإدارة بس</h1><p>ادخل بحساب أستيرا هَب بتاعك (حساب مسئول).</p>' +
+    '<form id="lf"><input class="inp" type="email" name="e" placeholder="الإيميل" autocomplete="username" required dir="ltr">' +
+    '<input class="inp" type="password" name="p" placeholder="الباسورد" autocomplete="current-password" required dir="ltr">' +
+    '<div class="err" id="lerr">' + esc(msg || '') + '</div><button class="btn" type="submit">دخول</button>' +
+    '<a class="btn ghost" href="../">أو ادخل من أستيرا هَب</a></form>');
+  $('#lf').onsubmit = async function (e) {
+    e.preventDefault(); $('#lerr').textContent = '…';
+    var r = await S.sb.auth.signInWithPassword({ email: this.e.value.trim(), password: this.p.value });
+    if (r.error) { $('#lerr').textContent = 'الإيميل أو الباسورد مش مظبوطين'; return; }
+    boot();
+  };
+}
+function setupScreen() {
+  gate('<h1>فاضل خطوة واحدة</h1><p>لازم نجهز جدول الإحصائيات في Supabase مرة واحدة بس:</p>' +
+    '<ol class="steps"><li>افتح مشروعك على <a href="https://supabase.com/dashboard/project/rgcracfaodvtpjabgukd/sql/new" target="_blank" rel="noopener">Supabase ← SQL Editor</a></li>' +
+    '<li>اضغط الزرار ده عشان تنسخ الكود، والصقه هناك</li><li>اضغط <b>Run</b>، وارجع اعمل ريفرش للصفحة</li></ol>' +
+    '<button class="btn" id="cp">انسخ كود الإعداد</button> <span id="cpm" class="err" style="color:var(--ok)"></span>');
+  $('#cp').onclick = async function () {
+    try { var t = await (await fetch('../analytics.sql', { cache: 'no-store' })).text(); await navigator.clipboard.writeText(t); $('#cpm').textContent = 'اتنسخ ✓'; }
+    catch (e) { window.open('../analytics.sql', '_blank'); }
+  };
+}
+
+/* ---------- data ---------- */
+function rangeStart(r, t) { t = t || Date.now(); if (r === 'today') return midnight(t); return midnight(t) - (+r - 1) * 86400000; }
+function windows() {
+  var now = Date.now(), a = rangeStart(S.range, now), len = now - a;
+  var pa = S.range === 'today' ? a - 86400000 : a - (+S.range) * 86400000;
+  return { a: a, b: now, pa: pa, pb: pa + len };
+}
+async function fetchAll() {
+  var w = windows(), from = new Date(w.pa).toISOString();
+  var out = [], step = 1000;
+  for (var i = 0; i < 200; i++) {
+    var q = await S.sb.from('site_events').select('ts,vid,sid,ev,target,label,src,ref,device,lang,tz,dur,depth,newv').gte('ts', from).order('ts', { ascending: true }).range(i * step, i * step + step - 1);
+    if (q.error) throw q.error;
+    out = out.concat(q.data); if (q.data.length < step) break;
+  }
+  out.forEach(function (r) { r.t = Date.parse(r.ts); });
+  return out;
+}
+var loadedFrom = 0;
+async function load() {
+  var w = windows();
+  if (DEMO) { S.rows = demoRows(); render(); return; }
+  if (w.pa < loadedFrom || !loadedFrom) { S.rows = await fetchAll(); loadedFrom = w.pa; }
+  render();
+}
+
+function sessions(rows) {
+  var by = {};
+  rows.forEach(function (r) {
+    var s = by[r.sid] || (by[r.sid] = { sid: r.sid, vid: r.vid, t0: r.t, t1: r.t, src: r.src, device: r.device, tz: r.tz, lang: r.lang, newv: false, ev: [], secs: {}, works: [], ctas: [], dur: 0, depth: 0 });
+    if (r.t < s.t0) s.t0 = r.t; if (r.t > s.t1) s.t1 = r.t;
+    if (r.ev === 'view') { s.src = r.src; s.newv = !!r.newv; s.ref = r.ref; }
+    if (r.ev === 'section') s.secs[r.target] = 1;
+    if (r.ev === 'work') s.works.push(r.target);
+    if (r.ev === 'cta') s.ctas.push(r.target);
+    if (r.ev === 'leave') { s.dur = Math.max(s.dur, r.dur || 0); s.depth = Math.max(s.depth, r.depth || 0); }
+    if (r.ev === 'scroll') s.depth = Math.max(s.depth, +r.target || 0);
+    s.lang = r.lang || s.lang;
+    s.ev.push(r);
+  });
+  return Object.keys(by).map(function (k) { var s = by[k]; if (!s.dur) s.dur = Math.round((s.t1 - s.t0) / 1000); s.contact = s.ctas.some(function (c) { return CONTACT[c]; }); return s; });
+}
+function stats(rows, a, b) {
+  var R = rows.filter(function (r) { return r.t >= a && r.t <= b; });
+  var ss = sessions(R), vis = {};
+  ss.forEach(function (s) { vis[s.vid] = 1; });
+  var withDur = ss.filter(function (s) { return s.dur > 0; });
+  return {
+    rows: R, ss: ss, visitors: Object.keys(vis).length, sessions: ss.length,
+    avg: withDur.length ? withDur.reduce(function (x, s) { return x + Math.min(s.dur, 3600); }, 0) / withDur.length : 0,
+    works: R.filter(function (r) { return r.ev === 'work'; }).length,
+    contacts: ss.filter(function (s) { return s.contact; }).length
+  };
+}
+
+/* ---------- render ---------- */
+var rt = 0;
+function render() { cancelAnimationFrame(rt); rt = requestAnimationFrame(draw); }
+function delta(cur, prev) {
+  if (!prev && !cur) return '<span class="delta flat">—</span>';
+  if (!prev) return '<span class="delta up">جديد</span>';
+  var p = Math.round((cur - prev) / prev * 100);
+  return '<span class="delta ' + (p > 0 ? 'up' : p < 0 ? 'down' : 'flat') + '">' + (p > 0 ? '+' : '') + p + '%</span>';
+}
+function draw() {
+  var w = windows(), cur = stats(S.rows, w.a, w.b), prev = stats(S.rows, w.pa, w.pb);
+  var vs = S.range === 'today' ? 'عن امبارح لنفس الوقت' : 'عن الفترة اللي قبلها';
+  var live = Object.keys(S.live).length;
+  var conv = cur.sessions ? Math.round(cur.contacts / cur.sessions * 1000) / 10 : 0;
+  $('#kpis').innerHTML =
+    '<div class="panel kpi live"><span class="kl">على الموقع دلوقتي</span><span class="kv num"><span class="dot"></span>' + live + '</span><span class="kd">' + (live === 1 ? 'زائر بيتصفح حالاً' : 'زوار بيتصفحوا حالاً') + '</span></div>' +
+    kpi('زوار', fmt(cur.visitors), delta(cur.visitors, prev.visitors) + ' ' + vs) +
+    kpi('زيارات', fmt(cur.sessions), delta(cur.sessions, prev.sessions) + ' ' + vs) +
+    kpi('متوسط وقت الزيارة', dur(cur.avg), delta(cur.avg, prev.avg)) +
+    kpi('فتحوا مشاريع', fmt(cur.works), delta(cur.works, prev.works) + ' ضغطة على الشغل') +
+    kpi('تواصلوا معانا', fmt(cur.contacts), delta(cur.contacts, prev.contacts) + ' · ' + conv + '% من الزيارات');
+  reach(cur.ss); works(cur.rows); sources(cur.ss); devices(cur.ss); buttons(cur.rows); hours(cur.ss); journeys(cur.ss); liveView(); feedView();
+  timeline(cur.rows, w); lastTl = [cur.rows, w];
+}
+var lastTl = null, tlH = 0;
+if ('ResizeObserver' in window) new ResizeObserver(function (es) { var h = Math.round(es[0].contentRect.height); if (Math.abs(h - tlH) > 2 && lastTl) { tlH = h; timeline(lastTl[0], lastTl[1]); } }).observe(document.getElementById('timeline'));
+function kpi(l, v, d) { return '<div class="panel kpi"><span class="kl">' + l + '</span><span class="kv num">' + v + '</span><span class="kd">' + d + '</span></div>'; }
+
+function barsHTML(items, total, cls, fmtv) {
+  if (!items.length) return '<p class="empty">لسه مفيش بيانات في الفترة دي.</p>';
+  var max = Math.max.apply(null, items.map(function (i) { return i.v; })) || 1;
+  return items.map(function (i) {
+    return '<div class="bar ' + (cls || '') + '" title="' + esc(i.l) + ': ' + i.v + '"><span class="bl">' + esc(i.l) + '</span><span class="bt"><span class="bf" style="width:' + (i.v / max * 78) + '%"></span><span class="bv">' + (fmtv ? fmtv(i) : fmt(i.v)) + '</span></span></div>';
+  }).join('');
+}
+function count(arr, key) { var m = {}; arr.forEach(function (x) { var k = key(x); if (k == null) return; m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(function (k) { return { k: k, v: m[k] }; }).sort(function (a, b) { return b.v - a.v; }); }
+
+function reach(ss) {
+  var n = ss.length;
+  if (!n) { $('#reach').innerHTML = barsHTML([]); return; }
+  $('#reach').innerHTML = barsHTML(SECTIONS.map(function (s) {
+    var c = ss.filter(function (x) { return x.secs[s[0]] || (s[0] === 'top'); }).length; return { l: s[1], v: c, p: Math.round(c / n * 100) };
+  }), n, '', function (i) { return i.p + '% <small>(' + fmt(i.v) + ')</small>'; });
+}
+function works(rows) {
+  var c = count(rows.filter(function (r) { return r.ev === 'work'; }), function (r) { return workName(r.target); });
+  $('#works').innerHTML = barsHTML(c.map(function (x) { return { l: x.k, v: x.v }; }));
+}
+function sources(ss) {
+  var m = {};
+  ss.forEach(function (s) { var k = s.src || 'direct'; var o = m[k] || (m[k] = { v: 0, c: 0 }); o.v++; if (s.contact) o.c++; });
+  var items = Object.keys(m).map(function (k) { return { l: SRC[k] || k, v: m[k].v, c: m[k].c }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 8);
+  $('#sources').innerHTML = barsHTML(items, 0, '', function (i) { return fmt(i.v) + (i.c ? ' <small>· ' + i.c + ' تواصل</small>' : ''); });
+}
+function devices(ss) {
+  var n = ss.length;
+  if (!n) { $('#devices').innerHTML = '<p class="empty">لسه مفيش بيانات.</p>'; $('#countries').innerHTML = ''; return; }
+  var d = count(ss, function (s) { return s.device || 'desktop'; });
+  var col = { mobile: 'var(--s1)', desktop: 'var(--s2)', tablet: 'var(--s3)' };
+  var order = ['mobile', 'desktop', 'tablet'].map(function (k) { var f = d.filter(function (x) { return x.k === k; })[0]; return { k: k, v: f ? f.v : 0 }; }).filter(function (x) { return x.v; });
+  var en = ss.filter(function (s) { return s.lang === 'en'; }).length, nw = ss.filter(function (s) { return s.newv; }).length;
+  $('#devices').innerHTML = '<div class="stack" role="img" aria-label="' + order.map(function (x) { return DEV[x.k] + ' ' + Math.round(x.v / n * 100) + '%'; }).join('، ') + '">' +
+    order.map(function (x) { var p = Math.round(x.v / n * 100); return '<span style="flex-grow:' + x.v + ';background:' + col[x.k] + '" title="' + DEV[x.k] + ': ' + x.v + '">' + (p >= 9 ? p + '%' : '') + '</span>'; }).join('') + '</div>' +
+    '<div class="sleg">' + order.map(function (x) { return '<span><i style="background:' + col[x.k] + '"></i>' + DEV[x.k] + ' ' + Math.round(x.v / n * 100) + '%</span>'; }).join('') + '</div>' +
+    '<div class="minis"><div class="mini"><small>شافوا الموقع إنجليزي / عربي</small><b class="num">' + Math.round(en / n * 100) + '% / ' + (100 - Math.round(en / n * 100)) + '%</b></div>' +
+    '<div class="mini"><small>زوار جداد / راجعين</small><b class="num">' + Math.round(nw / n * 100) + '% / ' + (100 - Math.round(nw / n * 100)) + '%</b></div></div>';
+  var c = count(ss, function (s) { return country(s.tz); }).slice(0, 6);
+  $('#countries').innerHTML = barsHTML(c.map(function (x) { return { l: x.k, v: x.v }; }), 0, 's2');
+}
+function buttons(rows) {
+  var items = [];
+  count(rows.filter(function (r) { return r.ev === 'cta'; }), function (r) { return r.target; }).forEach(function (x) { items.push({ l: (CONTACT[x.k] ? '★ ' : '') + (CTA[x.k] || x.k), v: x.v }); });
+  count(rows.filter(function (r) { return r.ev === 'nav'; }), function (r) { return r.target; }).slice(0, 4).forEach(function (x) { items.push({ l: 'قائمة: ' + (SEC[x.k] || x.k), v: x.v }); });
+  count(rows.filter(function (r) { return r.ev === 'faq'; }), function (r) { return r.label; }).slice(0, 3).forEach(function (x) { items.push({ l: 'سؤال: ' + x.k, v: x.v }); });
+  items.sort(function (a, b) { return b.v - a.v; });
+  $('#buttons').innerHTML = barsHTML(items.slice(0, 9));
+}
+function hours(ss) {
+  var h = new Array(24).fill(0); ss.forEach(function (s) { h[cp(s.t0).h]++; });
+  var max = Math.max.apply(null, h) || 1, best = h.indexOf(Math.max.apply(null, h));
+  $('#hours').innerHTML = h.map(function (v, i) { return '<div class="h" data-i="' + i + '" style="height:' + Math.max(1.5, v / max * 100) + '%;' + (i === best && v ? 'background:var(--s1)' : '') + '"></div>'; }).join('');
+  $('#hx').innerHTML = h.map(function (v, i) { return '<span>' + (i % 3 === 0 ? i : '') + '</span>'; }).join('');
+  var tip = $('#hoursTip');
+  $('#hours').onmousemove = function (e) {
+    var el = e.target.closest('.h'); if (!el) { tip.style.opacity = 0; return; }
+    var i = +el.dataset.i, r = this.getBoundingClientRect();
+    tip.innerHTML = '<b>الساعة ' + i + ':00 – ' + (i + 1) + ':00</b>' + fmt(h[i]) + ' زيارة' + (i === best && h[i] ? ' · الذروة' : '');
+    tip.style.opacity = 1; tip.style.left = Math.min(r.width - 150, Math.max(0, el.offsetLeft - 60)) + 'px'; tip.style.top = '-8px';
+  };
+  $('#hours').onmouseleave = function () { tip.style.opacity = 0; };
+}
+
+/* timeline */
+function timeline(rows, w) {
+  var buckets = [], today = S.range === 'today';
+  if (today) { var hNow = cp(Date.now()).h; for (var i = 0; i <= hNow; i++) buckets.push({ k: i, l: i + ':00', s: {}, v: {} }); }
+  else { for (var t = w.a; t <= w.b; t += 86400000) { var d = cp(t + 3600000).day; buckets.push({ k: d, l: DAYF.format(t + 3600000), s: {}, v: {} }); } }
+  var idx = {}; buckets.forEach(function (b, i) { idx[b.k] = i; });
+  rows.forEach(function (r) { var p = cp(r.t), i = idx[today ? p.h : p.day]; if (i == null) return; buckets[i].s[r.sid] = 1; buckets[i].v[r.vid] = 1; });
+  var A = buckets.map(function (b) { return Object.keys(b.s).length; }), B = buckets.map(function (b) { return Object.keys(b.v).length; });
+  $('#tlSub').textContent = (today ? 'بالساعة، النهارده' : 'باليوم، آخر ' + S.range + ' يوم') + ' · الجزء المتقطع = لسه شغال';
+  $('#tlTable').innerHTML = '<table class="t"><thead><tr><th>' + (today ? 'الساعة' : 'اليوم') + '</th><th>زيارات</th><th>زوار</th></tr></thead><tbody>' +
+    buckets.map(function (b, i) { return '<tr><td>' + esc(b.l) + '</td><td class="n">' + A[i] + '</td><td class="n">' + B[i] + '</td></tr>'; }).reverse().join('') + '</tbody></table>';
+  var el = $('#timeline'), W = Math.max(320, el.clientWidth || 700), H = Math.max(260, el.clientHeight || 290), L = 34, Rm = 12, T = 12, Bm = 26;
+  tlH = H;
+  var n = buckets.length, max = Math.max(4, Math.max.apply(null, A));
+  var nice = Math.pow(10, Math.floor(Math.log10(max))); var stepY = [1, 2, 2.5, 5, 10].map(function (m) { return m * nice; }).filter(function (s) { return max / s <= 5; })[0] || nice * 10;
+  var top = Math.ceil(max / stepY) * stepY;
+  var x = function (i) { return n === 1 ? L + (W - L - Rm) / 2 : L + i * (W - L - Rm) / (n - 1); };
+  var y = function (v) { return T + (1 - v / top) * (H - T - Bm); };
+  var path = function (arr) { return arr.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(''); };
+  var g = '';
+  for (var v = 0; v <= top; v += stepY) g += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>';
+  var every = Math.ceil(n / Math.max(2, Math.floor((W - L) / 64)));
+  buckets.forEach(function (b, i) { if (i % every === 0 || i === n - 1 && n < 30) g += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(b.l) + '</text>'; });
+  var line = function (arr, c, sw) { var full = n > 1 ? arr.slice(0, n - 1) : arr, st = 'fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linejoin="round" stroke-linecap="round"';
+    return '<path d="' + path(full) + '" ' + st + '/>' + (n > 1 ? '<path d="M' + x(n - 2) + ' ' + y(arr[n - 2]) + 'L' + x(n - 1) + ' ' + y(arr[n - 1]) + '" ' + st + ' stroke-dasharray="4 4" opacity=".8"/>' : ''); };
+  var area = path(A) + 'L' + x(n - 1) + ' ' + y(0) + 'L' + x(0) + ' ' + y(0) + 'Z';
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="رسم الزيارات"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--s1)" stop-opacity=".28"/><stop offset="1" stop-color="var(--s1)" stop-opacity="0"/></linearGradient></defs>' +
+    '<g class="ax">' + g + '</g><path d="' + area + '" fill="url(#ga)"/>' +
+    line(B, 'var(--s2)', 2) + line(A, 'var(--s1)', 2.25) +
+    (n ? '<circle cx="' + x(n - 1) + '" cy="' + y(A[n - 1]) + '" r="4" fill="var(--s1)" stroke="var(--card)" stroke-width="2"/>' : '') +
+    '<g id="hov" opacity="0"><line id="hl" y1="' + T + '" y2="' + (H - Bm) + '" stroke="var(--faint)" stroke-dasharray="3 3"/><circle id="h1" r="4.5" fill="var(--s1)" stroke="var(--card)" stroke-width="2"/><circle id="h2" r="4.5" fill="var(--s2)" stroke="var(--card)" stroke-width="2"/></g>' +
+    '<rect x="' + L + '" y="0" width="' + (W - L - Rm) + '" height="' + H + '" fill="transparent" id="hz"/></svg><div class="tip" id="tlTip"></div>';
+  var tip = $('#tlTip'), hz = $('#hz'), hov = $('#hov');
+  var mv = function (e) {
+    var r = el.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    var i = n === 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round((px - L) / ((W - L - Rm) / (n - 1)))));
+    hov.setAttribute('opacity', 1); $('#hl').setAttribute('x1', x(i)); $('#hl').setAttribute('x2', x(i));
+    $('#h1').setAttribute('cx', x(i)); $('#h1').setAttribute('cy', y(A[i])); $('#h2').setAttribute('cx', x(i)); $('#h2').setAttribute('cy', y(B[i]));
+    tip.innerHTML = '<b>' + esc(buckets[i].l) + '</b><i style="background:var(--s1)"></i>' + fmt(A[i]) + ' زيارة<br><i style="background:var(--s2)"></i>' + fmt(B[i]) + ' زائر';
+    var lx = x(i) / W * r.width; tip.style.opacity = 1; tip.style.top = '6px';
+    tip.style.left = (lx > r.width / 2 ? lx - tip.offsetWidth - 14 : lx + 14) + 'px';
+  };
+  hz.addEventListener('mousemove', mv); hz.addEventListener('touchstart', function (e) { mv(e.touches[0]); }, { passive: true });
+  hz.addEventListener('mouseleave', function () { hov.setAttribute('opacity', 0); tip.style.opacity = 0; });
+}
+$('#tlTableBtn').onclick = function () { var t = $('#tlTable'); t.hidden = !t.hidden; $('#timeline').hidden = !t.hidden; this.textContent = t.hidden ? 'عرض كجدول' : 'عرض كرسم'; };
+
+/* live */
+function liveView() {
+  var L = Object.keys(S.live).map(function (k) { return S.live[k]; });
+  $('#liveCount').textContent = L.length + ' مباشر';
+  var at = {}; L.forEach(function (p) { at[p.sec || 'top'] = (at[p.sec || 'top'] || 0) + 1; });
+  $('#sitemap').innerHTML = SECTIONS.map(function (s) {
+    var c = at[s[0]] || 0;
+    return '<div class="sm' + (c ? ' on' : '') + '"><span class="smn">' + s[1] + '</span><span class="dots">' + new Array(Math.min(c, 6) + 1).join('<i></i>') + '</span><span class="c">' + (c || '') + '</span></div>';
+  }).join('');
+  $('#liveList').innerHTML = L.length ? L.sort(function (a, b) { return a.t - b.t; }).map(function (p) {
+    return '<div class="lvi"><span class="ic">' + (ICON[p.dev] || ICON.desktop) + '</span><span class="tx">بيتفرج على <b>' + esc(SEC[p.sec] || p.sec || 'الواجهة') + '</b><small>' + esc(SRC[p.src] || p.src || '') + ' · ' + esc(country(p.tz)) + ' · ' + (p.lang === 'ar' ? 'عربي' : 'إنجليزي') + (p.newv ? ' · أول مرة' : '') + '</small></span><span class="chip num" data-since="' + (p.t || Date.now()) + '">' + dur((Date.now() - (p.t || Date.now())) / 1000) + '</span></div>';
+  }).join('') : '<p class="empty">مفيش حد على الموقع اللحظة دي.<br>أول ما حد يدخل هيظهر هنا فوراً.</p>';
+}
+setInterval(function () { document.querySelectorAll('[data-since]').forEach(function (e) { e.textContent = dur((Date.now() - +e.dataset.since) / 1000); }); document.querySelectorAll('[data-ago]').forEach(function (e) { e.textContent = ago(+e.dataset.ago); }); }, 1000);
+
+function describe(r) {
+  var who = 'زائر ' + (r.device === 'mobile' ? 'من موبايل' : r.device === 'tablet' ? 'من تابلت' : 'من كمبيوتر');
+  switch (r.ev) {
+    case 'view': return '<b>' + who + '</b> دخل الموقع' + (r.src && r.src !== 'direct' ? ' من ' + esc(SRC[r.src] || r.src) : '') + ' · ' + esc(country(r.tz)) + (r.newv ? ' <span class="chip">أول مرة</span>' : '');
+    case 'section': return who + ' وصل لقسم <b>' + esc(SEC[r.target] || r.target) + '</b>';
+    case 'work': return '<b>' + who + '</b> فتح مشروع <span class="chip w">' + esc(workName(r.target)) + '</span>';
+    case 'cta': return '<b>' + who + '</b> ضغط ' + esc(CTA[r.target] || r.target) + (CONTACT[r.target] ? ' <span class="chip ok">تواصل ✓</span>' : '');
+    case 'nav': return who + ' ضغط على "' + esc(SEC[r.target] || r.target) + '" في القائمة';
+    case 'faq': return who + ' فتح سؤال: ' + esc(r.label || '');
+    case 'ui': return who + (/^lang/.test(r.target || '') ? ' غيّر اللغة لـ' + (r.target === 'lang-ar' ? 'العربي' : 'الإنجليزي') : ' غيّر شكل الموقع');
+    case 'scroll': return who + ' نزل ' + esc(r.target) + '% من الصفحة';
+    case 'leave': return who + ' خرج بعد ' + dur(r.dur) + (r.depth != null ? ' (نزل ' + r.depth + '%)' : '');
+  }
+  return esc(r.ev);
+}
+function feedView(flashN) {
+  var list = S.feed.length ? S.feed : S.rows.filter(function (r) { return r.ev !== 'scroll'; }).slice(-30).reverse();
+  $('#feed').innerHTML = list.length ? list.slice(0, 40).map(function (r, i) { return '<div class="fi' + (i < (flashN || 0) ? ' new' : '') + '"><span class="t" data-ago="' + r.t + '">' + ago(r.t) + '</span><span>' + describe(r) + '</span></div>'; }).join('') : '<p class="empty">لسه مفيش حركة.</p>';
+}
+function journeys(ss) {
+  var f = S.filter, list = ss.filter(function (s) { return f === 'all' || (f === 'contact' ? s.contact : s.works.length); }).sort(function (a, b) { return b.t0 - a.t0; }).slice(0, 40);
+  $('#journeys').innerHTML = list.length ? list.map(function (s) {
+    var steps = [], lastSec = null;
+    s.ev.forEach(function (r) {
+      if (r.ev === 'section' && r.target !== lastSec) { lastSec = r.target; steps.push('<span class="chip">' + esc(SEC[r.target] || r.target) + '</span>'); }
+      if (r.ev === 'work') steps.push('<span class="chip w">★ ' + esc(workName(r.target)) + '</span>');
+      if (r.ev === 'cta') steps.push('<span class="chip' + (CONTACT[r.target] ? ' ok' : '') + '">' + esc(CTA[r.target] || r.target) + (CONTACT[r.target] ? ' ✓' : '') + '</span>');
+      if (r.ev === 'faq') steps.push('<span class="chip">؟ سؤال</span>');
+    });
+    var isLive = !!S.live[s.sid];
+    return '<div class="jr"><div class="jh"><span class="ic" style="display:inline-grid;width:22px;height:22px;color:var(--mut)">' + (ICON[s.device] || ICON.desktop) + '</span><b>' + esc(SRC[s.src] || s.src || 'مباشر') + '</b> · ' + esc(country(s.tz)) + ' · ' + TIMEF.format(s.t0) + ' · <span data-ago="' + s.t0 + '">' + ago(s.t0) + '</span> · ' + dur(s.dur) + ' · نزل ' + s.depth + '%' +
+      (s.newv ? ' <span class="chip">أول مرة</span>' : ' <span class="chip">راجع</span>') + (isLive ? ' <span class="chip ok">على الموقع دلوقتي</span>' : '') + (s.contact ? ' <span class="chip ok">تواصل</span>' : '') + '</div>' +
+      '<div class="path">' + (steps.length ? steps.join('<span class="arr">←</span>') : '<span class="chip">شاف الواجهة بس</span>') + '</div></div>';
+  }).join('') : '<p class="empty">مفيش زيارات بالفلتر ده في الفترة دي.</p>';
+}
+$('#jf').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; S.filter = b.dataset.f; this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); journeys(stats(S.rows, windows().a, windows().b).ss); };
+$('#range').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; S.range = b.dataset.r; this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); store('ast-dash-range', S.range); load().catch(fail); };
+addEventListener('resize', function () { clearTimeout(window.__rz); window.__rz = setTimeout(render, 150); });
+
+function livePill(ok, txt) { $('#livePill').classList.toggle('off', !ok); $('#livePillT').textContent = txt; }
+
+/* ---------- realtime ---------- */
+function realtime() {
+  S.sb.channel('se-dash').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'site_events' }, function (p) {
+    var r = p.new; r.t = Date.parse(r.ts); S.rows.push(r);
+    if (r.ev !== 'scroll') { S.feed.unshift(r); S.feed.length = Math.min(S.feed.length, 60); }
+    render(); setTimeout(function () { feedView(1); }, 20);
+  }).subscribe(function (st) { if (st === 'SUBSCRIBED') livePill(true, 'مباشر'); else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') livePill(false, 'التحديث اللحظي واقف'); });
+  var pres = S.sb.channel('asterra-live', { config: { presence: { key: 'dash-' + Math.random().toString(36).slice(2) } } });
+  pres.on('presence', { event: 'sync' }, function () {
+    var st = pres.presenceState(), m = {};
+    Object.keys(st).forEach(function (k) { if (/^dash-/.test(k)) return; var p = st[k][st[k].length - 1]; if (p && p.sid) m[p.sid] = p; });
+    S.live = m; render();
+  }).subscribe();
+}
+
+function fail(e) {
+  console.error(e);
+  var code = e && (e.code || ''), msg = String(e && e.message || e);
+  if (code === '42P01' || code === 'PGRST205' || /site_events/.test(msg) && /exist|find|schema cache/.test(msg)) return setupScreen();
+  gate('<h1>حصلت مشكلة</h1><p>' + esc(msg) + '</p><button class="btn" onclick="location.reload()">جرّب تاني</button>');
+}
+
+/* ---------- boot ---------- */
+async function boot() {
+  var r0 = store('ast-dash-range'); if (r0 && /^(today|7|30|90)$/.test(r0)) { S.range = r0; document.querySelectorAll('#range button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.r === r0); }); }
+  if (DEMO) { showApp(); S.live = demoLive(); load(); livePill(true, 'مباشر · تجريبي'); $('#banners').innerHTML = '<div class="banner">ده عرض ببيانات تجريبية عشان تشوف الشكل. الأرقام الحقيقية بتظهر على نفس الصفحة من غير <code dir="ltr">?demo=1</code>.</div>'; demoTick(); return; }
+  var cfg = window.ASTERRA_CONFIG || {};
+  S.sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+  var ses = (await S.sb.auth.getSession()).data.session;
+  if (!ses) return loginScreen();
+  var mg = await S.sb.rpc('ah_manager');
+  if (mg.error || mg.data !== true) { gate('<h1>الصفحة دي للإدارة بس</h1><p>حسابك مش مسئول في أستيرا هَب. اطلب من المالك يخليك "مسئول".</p><a class="btn" href="../">رجوع للهَب</a>'); return; }
+  try { await load(); } catch (e) { return fail(e); }
+  showApp(); realtime(); render();
+  setInterval(function () { if (S.range === 'today' && cp(Date.now()).day !== cp(windows().a).day) load().catch(fail); render(); }, 60000);
+}
+function showApp() { $('#loading').hidden = true; $('#gate').hidden = true; $('#app').hidden = false; }
+
+/* ---------- demo data (only with ?demo=1) ---------- */
+var demoCache = null;
+function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+function wpick(pairs) { var t = 0, x; pairs.forEach(function (p) { t += p[1]; }); x = Math.random() * t; for (var i = 0; i < pairs.length; i++) { x -= pairs[i][1]; if (x <= 0) return pairs[i][0]; } return pairs[0][0]; }
+var WS = ['Vodafone-The-Power-of-Saving', 'OREO-CAMPAIGN-Take-The-Day-Take-OREO', 'Folk-Proverbs-Cinematic-Visual-Reimagining', 'Jusoor-Al-Jazeera-Contracting-Social-Media-Design', 'SOCIAL-MEDIA-DESIGN-DENTAL-CLINIC', 'Quick-Quote-Marine-Services-Social-Media-Campaign', 'Smart-Lawyer-Legal-SaaS-Brand-Identity', 'CACAO-Premium-Chocolate-Branding', 'KUBA-E-Commerce-Brand-Guidelines-Visual-Identity'];
+function demoSession(t0) {
+  var sid = Math.random().toString(36).slice(2), vid = 'v' + Math.floor(Math.random() * 900), rows = [], t = t0;
+  var src = wpick([['instagram', 46], ['direct', 18], ['facebook', 14], ['google', 10], ['whatsapp', 7], ['behance', 3], ['tiktok', 2]]);
+  var device = wpick([['mobile', 74], ['desktop', 22], ['tablet', 4]]), tz = wpick([['Africa/Cairo', 78], ['Asia/Riyadh', 14], ['Asia/Dubai', 4], ['Asia/Kuwait', 2], ['Europe/London', 2]]);
+  var lang = Math.random() < .62 ? 'en' : 'ar', base = { sid: sid, vid: vid, src: src, device: device, tz: tz, lang: lang };
+  var add = function (ev, o) { t += 4000 + Math.random() * 16000; var r = Object.assign({ ev: ev, t: t, ts: new Date(t).toISOString() }, base, o || {}); rows.push(r); };
+  rows.push(Object.assign({ ev: 'view', t: t, ts: new Date(t).toISOString(), newv: Math.random() < .7 }, base));
+  var keep = .72;
+  for (var i = 0; i < SECTIONS.length; i++) {
+    if (i && Math.random() > keep) break;
+    add('section', { target: SECTIONS[i][0] });
+    if (SECTIONS[i][0] === 'work' && Math.random() < .45) { add('work', { target: wpick([[WS[0], 30], [WS[1], 18], [WS[4], 16], [WS[2], 12], [WS[7], 9], [WS[3], 7], [WS[6], 5], [WS[5], 4], [WS[8], 4]]) }); if (Math.random() < .3) add('work', { target: rnd(WS) }); }
+    if (SECTIONS[i][0] === 'faq' && Math.random() < .35) add('faq', { label: rnd(['إيه أول خطوة للتعاون؟', 'هل الباقة ثابتة؟', 'بتشتغلوا مع مين؟']) });
+    if (SECTIONS[i][0] === 'pricing' && Math.random() < .06) add('cta', { target: 'whatsapp', label: 'pricing' });
+    keep = .86;
+  }
+  if (Math.random() < .03) add('cta', { target: wpick([['whatsapp', 70], ['email', 15], ['instagram', 15]]), label: 'contact' });
+  if (Math.random() < .2) add('nav', { target: rnd(['work', 'services', 'pricing', 'contact']) });
+  if (Math.random() < .12) add('ui', { target: lang === 'en' ? 'lang-ar' : 'lang-en' });
+  add('leave', { dur: Math.round((t - t0) / 1000), depth: Math.min(100, rows.filter(function (r) { return r.ev === 'section'; }).length * 12) });
+  return rows;
+}
+function demoRows() {
+  if (demoCache) return demoCache;
+  var out = [], now = Date.now(), start = midnight(now) - 182 * 86400000;
+  for (var d = start; d < now; d += 86400000) {
+    var n = 22 + Math.round(Math.sin((d - start) / 86400000 / 5) * 6 + (d - start) / 86400000 * .12 + Math.random() * 10);
+    for (var i = 0; i < n; i++) {
+      var h = wpick([[9, 1], [11, 2], [13, 3], [15, 3], [17, 3], [19, 4], [20, 5], [21, 6], [22, 6], [23, 4], [1, 2]]);
+      var t = d + (h - 2 + (Math.random() * 3 - 1.5)) * 3600000; if (t > now - 60000) continue;
+      out = out.concat(demoSession(t));
+    }
+  }
+  out = out.filter(function (r) { return r.t < now; }).sort(function (a, b) { return a.t - b.t; });
+  return (demoCache = out);
+}
+function demoLive() {
+  var m = {}; [['work', 'mobile', 'instagram', 'Africa/Cairo', 'en'], ['services', 'mobile', 'facebook', 'Asia/Riyadh', 'ar'], ['top', 'desktop', 'google', 'Africa/Cairo', 'en']].forEach(function (p, i) {
+    var sid = 'live' + i; m[sid] = { sid: sid, sec: p[0], dev: p[1], src: p[2], tz: p[3], lang: p[4], newv: i !== 1, t: Date.now() - (i + 1) * 47000 };
+  }); return m;
+}
+function demoTick() {
+  setInterval(function () {
+    var ks = Object.keys(S.live); if (!ks.length) return;
+    var p = S.live[rnd(ks)], i = SECTIONS.findIndex(function (s) { return s[0] === p.sec; });
+    var r;
+    if (p.sec === 'work' && Math.random() < .5) r = { ev: 'work', target: rnd(WS) };
+    else { p.sec = SECTIONS[Math.min(SECTIONS.length - 1, i + 1)][0]; r = { ev: 'section', target: p.sec }; }
+    if (p.sec === 'contact' && Math.random() < .5) r = { ev: 'cta', target: 'whatsapp' };
+    r.t = Date.now(); r.ts = new Date(r.t).toISOString(); r.sid = p.sid; r.vid = p.sid; r.device = p.dev; r.src = p.src; r.tz = p.tz; r.lang = p.lang;
+    S.rows.push(r); S.feed.unshift(r); render(); setTimeout(function () { feedView(1); }, 20);
+    if (p.sec === 'contact' && Math.random() < .4) { delete S.live[p.sid]; var n = 'live' + Date.now(); S.live[n] = { sid: n, sec: 'top', dev: rnd(['mobile', 'mobile', 'desktop']), src: rnd(['instagram', 'direct', 'facebook']), tz: 'Africa/Cairo', lang: 'en', newv: true, t: Date.now() }; }
+  }, 4200);
+}
+
+boot().catch(fail);
+})();
+</script>
+</body>
+</html>

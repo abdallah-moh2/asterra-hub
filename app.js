@@ -207,7 +207,7 @@ const NAV = {
 };
 function renderNav() {
   const r = role();
-  $('#nav').innerHTML = (NAV[r] || []).map(([k, n]) => `<a href="#${k}" class="${S.view === k ? 'on' : ''}">${n}</a>`).join('');
+  $('#nav').innerHTML = (NAV[r] || []).map(([k, n]) => `<a href="#${k}" class="${S.view === k ? 'on' : ''}">${n}</a>`).join('') + (r === 'manager' && !S.viewAs ? '<a href="analytics/">إحصائيات الموقع ↗</a>' : '');
   $('#newBtn').hidden = !r || !S.canWrite;
   $('#q').hidden = !r || r === 'client';
   $('#bell').hidden = !r;
