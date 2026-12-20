@@ -1,4 +1,4 @@
-# أستيرا — Asterra Ads
+# أستيرا — Asterra ADV
 
 - الموقع: الصفحة الرئيسية (`index.html` + `assets/`).
 - أستيرا هَب: `hub/`.

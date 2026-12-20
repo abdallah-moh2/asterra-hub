@@ -1,4 +1,4 @@
-/* Asterra Ads — motion + interactions */
+/* Asterra ADV — motion + interactions */
 (function () {
   'use strict';
   var d = document, root = d.documentElement, $ = function (s, c) { return (c || d).querySelector(s); }, $$ = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
@@ -31,7 +31,7 @@
 
   /* ---------------- I18N ---------------- */
   var EN = {
-    skip: 'Skip to content', brand: 'Asterra Ads', n1: 'Services', n2: 'Work', n3: 'Packages', n4: 'About', n5: 'Contact', n6: 'How we work', n7: 'FAQ',
+    skip: 'Skip to content', brand: 'Asterra ADV', n1: 'Services', n2: 'Work', n3: 'Packages', n4: 'About', n5: 'Contact', n6: 'How we work', n7: 'FAQ',
     h1a: 'The Arab world’s', h1b: 'boldest marketing house', explore: 'Explore',
     about_h: 'Asterra is an independent creative agency <em>building brands that grow.</em>',
     about_p1: 'We work with doctors, clinics and companies across Egypt, Saudi Arabia and the Arab world. We understand how customers choose — and turn that into identity, content and ads that perform.',
@@ -67,7 +67,7 @@
     q5: 'How do I reach you?', a5: 'WhatsApp +20 120 466 2668, email, or our Instagram page.',
     cta_h: 'Ready to grow your brand?', cta_wa: 'Book a 15-min call on WhatsApp', cta_mail: 'Email us',
     f1: 'Pages', f2: 'Contact', f3: 'Social', f4: 'We work in', c1: 'Egypt', c2: 'Saudi Arabia', c3: 'The Arab world',
-    rights: 'Asterra Ads · أستيرا أدز ©2026 · All rights reserved'
+    rights: 'Asterra ADV · <bdi lang="ar">أستيرا أدف</bdi> · ©2026 · All rights reserved'
   };
   var AR = {};
   $$('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (!(k in AR)) AR[k] = el.innerHTML; });
@@ -116,8 +116,8 @@
     $('#menuBtn').setAttribute('aria-label', l === 'en' ? 'Menu' : 'القائمة'); $('.skip').textContent = l === 'en' ? 'Skip to content' : 'تخطي للمحتوى';
     $('#langBtn').setAttribute('aria-label', l === 'en' ? 'التبديل للعربية' : 'Switch to English');
     var SEO = l === 'en'
-      ? { t: 'Asterra Ads | Marketing & Creative Agency in Egypt & Saudi Arabia', d: 'Asterra Ads (أستيرا أدز) is an independent marketing and creative agency for doctors, clinics and companies in Egypt and Saudi Arabia: branding, reels, content, social media, paid ads and websites.', u: 'https://asterraadv.com/' }
-      : { t: 'أستيرا أدز | Asterra Ads — وكالة تسويق وإعلان في مصر والسعودية', d: 'أستيرا أدز (Asterra Ads) وكالة تسويق وإبداع مستقلة للأطباء والعيادات والشركات في مصر والسعودية: هوية بصرية، ريلز، محتوى، إدارة سوشيال ميديا، إعلانات ممولة، تصوير ومواقع.', u: 'https://asterraadv.com/?lang=ar' };
+      ? { t: 'Asterra ADV | Marketing & Creative Agency in Egypt & Saudi Arabia', d: 'Asterra ADV (أستيرا أدف) is an independent marketing and creative agency for doctors, clinics and companies in Egypt and Saudi Arabia: branding, reels, content, social media, paid ads and websites.', u: 'https://asterraadv.com/' }
+      : { t: 'أستيرا أدف | Asterra ADV — وكالة تسويق وإعلان في مصر والسعودية', d: 'أستيرا أدف (Asterra ADV) وكالة تسويق وإبداع مستقلة للأطباء والعيادات والشركات في مصر والسعودية: هوية بصرية، ريلز، محتوى، إدارة سوشيال ميديا، إعلانات ممولة، تصوير ومواقع.', u: 'https://asterraadv.com/?lang=ar' };
     d.title = SEO.t;
     var md = $('meta[name="description"]'); if (md) md.setAttribute('content', SEO.d);
     var cn = $('link[rel="canonical"]'); if (!cn) { cn = d.createElement('link'); cn.rel = 'canonical'; d.head.appendChild(cn); } cn.href = SEO.u;

@@ -1463,7 +1463,7 @@ function coverHtml(plan, items) {
   const c = S.clients[plan.clientId], cnt = {};
   items.forEach(it => cnt[it.format] = (cnt[it.format] || 0) + 1);
   return `<section class="sl t-${plan.template || 'cosmic'} sl-cover"><div class="sl-cv">
-    <span class="sl-logo big">${LOGO}</span><small>ASTERRA ADS · خطة المحتوى</small>
+    <span class="sl-logo big">${LOGO}</span><small>ASTERRA ADV · خطة المحتوى</small>
     <h1>${MONTHS[+plan.month.slice(5) - 1]} <span>${plan.month.slice(0, 4)}</span></h1>
     <h2>${h(c?.name || '')}</h2><p>${h(c?.specialty || '')}</p>
     <div class="sl-cnt">${Object.entries(cnt).map(([k, v]) => `<div><b>${v}</b><span>${FORMATS[k]?.n || k}</span></div>`).join('')}<div><b>${items.length}</b><span>إجمالي</span></div></div>
@@ -1760,7 +1760,7 @@ function showAuth(mode = 'login') {
   S.ready = false; S.authMode = mode; renderNav(); put($('#vt'), '');
   const reset = mode === 'reset', up = mode === 'signup';
   $('#vb').innerHTML = `<form class="join" id="authF" novalidate>
-   <div style="display:flex;gap:12px;align-items:center"><img src="assets/logo-navy.png" alt="Asterra Ads" class="auth-logo lt"><img src="assets/logo-white.png" alt="" class="auth-logo dk">
+   <div style="display:flex;gap:12px;align-items:center"><img src="assets/logo-navy.png" alt="Asterra ADV" class="auth-logo lt"><img src="assets/logo-white.png" alt="" class="auth-logo dk">
    <div><h2>${reset ? 'اختار باسورد جديد' : up ? 'اعمل حساب جديد' : 'ادخل على أستيرا هَب'}</h2><span class="note">نظام استلام ومتابعة الشغل لعملاء وفريق أستيرا.</span></div></div>
    ${reset ? '' : `<div class="seg"><label><input type="radio" name="am" value="login" ${up ? '' : 'checked'}>عندي حساب</label><label><input type="radio" name="am" value="signup" ${up ? 'checked' : ''}>حساب جديد</label></div>
    <div class="f"><label for="aEmail">الإيميل</label><input class="inp" id="aEmail" type="email" dir="ltr" autocomplete="email" value="${h(S.authEmail || '')}"></div>`}
