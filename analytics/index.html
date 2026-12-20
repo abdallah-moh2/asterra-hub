@@ -268,7 +268,7 @@ var $ = function (s) { return document.querySelector(s); };
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
 var TZ = 'Africa/Cairo';
-var DEMO = new URLSearchParams(location.search).get('demo') === '1';
+var DEMO = false; // real data only
 
 /* ---------- names ---------- */
 var SECTIONS = [['top', 'الواجهة'], ['about', 'من إحنا'], ['stats', 'الأرقام'], ['services', 'الخدمات'], ['work', 'الشغل'], ['process', 'طريقة الشغل'], ['pricing', 'الباقات'], ['faq', 'الأسئلة'], ['contact', 'التواصل']];
@@ -353,7 +353,6 @@ async function fetchAll() {
 var loadedFrom = 0;
 async function load() {
   var w = windows();
-  if (DEMO) { S.rows = demoRows(); render(); return; }
   if (w.pa < loadedFrom || !loadedFrom) { S.rows = await fetchAll(); loadedFrom = w.pa; }
   render();
 }
@@ -607,7 +606,6 @@ function fail(e) {
 /* ---------- boot ---------- */
 async function boot() {
   var r0 = store('ast-dash-range'); if (r0 && /^(today|7|30|90)$/.test(r0)) { S.range = r0; document.querySelectorAll('#range button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.r === r0); }); }
-  if (DEMO) { showApp(); S.live = demoLive(); load(); livePill(true, 'مباشر · تجريبي'); $('#banners').innerHTML = '<div class="banner">ده عرض ببيانات تجريبية عشان تشوف الشكل. الأرقام الحقيقية بتظهر على نفس الصفحة من غير <code dir="ltr">?demo=1</code>.</div>'; demoTick(); return; }
   var cfg = window.ASTERRA_CONFIG || {};
   S.sb = window.supabase.createClient(cfg.url, cfg.anonKey);
   var ses = (await S.sb.auth.getSession()).data.session;
@@ -619,66 +617,6 @@ async function boot() {
   setInterval(function () { if (S.range === 'today' && cp(Date.now()).day !== cp(windows().a).day) load().catch(fail); render(); }, 60000);
 }
 function showApp() { $('#loading').hidden = true; $('#gate').hidden = true; $('#app').hidden = false; }
-
-/* ---------- demo data (only with ?demo=1) ---------- */
-var demoCache = null;
-function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
-function wpick(pairs) { var t = 0, x; pairs.forEach(function (p) { t += p[1]; }); x = Math.random() * t; for (var i = 0; i < pairs.length; i++) { x -= pairs[i][1]; if (x <= 0) return pairs[i][0]; } return pairs[0][0]; }
-var WS = ['Vodafone-The-Power-of-Saving', 'OREO-CAMPAIGN-Take-The-Day-Take-OREO', 'Folk-Proverbs-Cinematic-Visual-Reimagining', 'Jusoor-Al-Jazeera-Contracting-Social-Media-Design', 'SOCIAL-MEDIA-DESIGN-DENTAL-CLINIC', 'Quick-Quote-Marine-Services-Social-Media-Campaign', 'Smart-Lawyer-Legal-SaaS-Brand-Identity', 'CACAO-Premium-Chocolate-Branding', 'KUBA-E-Commerce-Brand-Guidelines-Visual-Identity'];
-function demoSession(t0) {
-  var sid = Math.random().toString(36).slice(2), vid = 'v' + Math.floor(Math.random() * 900), rows = [], t = t0;
-  var src = wpick([['instagram', 46], ['direct', 18], ['facebook', 14], ['google', 10], ['whatsapp', 7], ['behance', 3], ['tiktok', 2]]);
-  var device = wpick([['mobile', 74], ['desktop', 22], ['tablet', 4]]), tz = wpick([['Africa/Cairo', 78], ['Asia/Riyadh', 14], ['Asia/Dubai', 4], ['Asia/Kuwait', 2], ['Europe/London', 2]]);
-  var lang = Math.random() < .62 ? 'en' : 'ar', base = { sid: sid, vid: vid, src: src, device: device, tz: tz, lang: lang };
-  var add = function (ev, o) { t += 4000 + Math.random() * 16000; var r = Object.assign({ ev: ev, t: t, ts: new Date(t).toISOString() }, base, o || {}); rows.push(r); };
-  rows.push(Object.assign({ ev: 'view', t: t, ts: new Date(t).toISOString(), newv: Math.random() < .7 }, base));
-  var keep = .72;
-  for (var i = 0; i < SECTIONS.length; i++) {
-    if (i && Math.random() > keep) break;
-    add('section', { target: SECTIONS[i][0] });
-    if (SECTIONS[i][0] === 'work' && Math.random() < .45) { add('work', { target: wpick([[WS[0], 30], [WS[1], 18], [WS[4], 16], [WS[2], 12], [WS[7], 9], [WS[3], 7], [WS[6], 5], [WS[5], 4], [WS[8], 4]]) }); if (Math.random() < .3) add('work', { target: rnd(WS) }); }
-    if (SECTIONS[i][0] === 'faq' && Math.random() < .35) add('faq', { label: rnd(['إيه أول خطوة للتعاون؟', 'هل الباقة ثابتة؟', 'بتشتغلوا مع مين؟']) });
-    if (SECTIONS[i][0] === 'pricing' && Math.random() < .06) add('cta', { target: 'whatsapp', label: 'pricing' });
-    keep = .86;
-  }
-  if (Math.random() < .03) add('cta', { target: wpick([['whatsapp', 70], ['email', 15], ['instagram', 15]]), label: 'contact' });
-  if (Math.random() < .2) add('nav', { target: rnd(['work', 'services', 'pricing', 'contact']) });
-  if (Math.random() < .12) add('ui', { target: lang === 'en' ? 'lang-ar' : 'lang-en' });
-  add('leave', { dur: Math.round((t - t0) / 1000), depth: Math.min(100, rows.filter(function (r) { return r.ev === 'section'; }).length * 12) });
-  return rows;
-}
-function demoRows() {
-  if (demoCache) return demoCache;
-  var out = [], now = Date.now(), start = midnight(now) - 182 * 86400000;
-  for (var d = start; d < now; d += 86400000) {
-    var n = 22 + Math.round(Math.sin((d - start) / 86400000 / 5) * 6 + (d - start) / 86400000 * .12 + Math.random() * 10);
-    for (var i = 0; i < n; i++) {
-      var h = wpick([[9, 1], [11, 2], [13, 3], [15, 3], [17, 3], [19, 4], [20, 5], [21, 6], [22, 6], [23, 4], [1, 2]]);
-      var t = d + (h - 2 + (Math.random() * 3 - 1.5)) * 3600000; if (t > now - 60000) continue;
-      out = out.concat(demoSession(t));
-    }
-  }
-  out = out.filter(function (r) { return r.t < now; }).sort(function (a, b) { return a.t - b.t; });
-  return (demoCache = out);
-}
-function demoLive() {
-  var m = {}; [['work', 'mobile', 'instagram', 'Africa/Cairo', 'en'], ['services', 'mobile', 'facebook', 'Asia/Riyadh', 'ar'], ['top', 'desktop', 'google', 'Africa/Cairo', 'en']].forEach(function (p, i) {
-    var sid = 'live' + i; m[sid] = { sid: sid, sec: p[0], dev: p[1], src: p[2], tz: p[3], lang: p[4], newv: i !== 1, t: Date.now() - (i + 1) * 47000 };
-  }); return m;
-}
-function demoTick() {
-  setInterval(function () {
-    var ks = Object.keys(S.live); if (!ks.length) return;
-    var p = S.live[rnd(ks)], i = SECTIONS.findIndex(function (s) { return s[0] === p.sec; });
-    var r;
-    if (p.sec === 'work' && Math.random() < .5) r = { ev: 'work', target: rnd(WS) };
-    else { p.sec = SECTIONS[Math.min(SECTIONS.length - 1, i + 1)][0]; r = { ev: 'section', target: p.sec }; }
-    if (p.sec === 'contact' && Math.random() < .5) r = { ev: 'cta', target: 'whatsapp' };
-    r.t = Date.now(); r.ts = new Date(r.t).toISOString(); r.sid = p.sid; r.vid = p.sid; r.device = p.dev; r.src = p.src; r.tz = p.tz; r.lang = p.lang;
-    S.rows.push(r); S.feed.unshift(r); render(); setTimeout(function () { feedView(1); }, 20);
-    if (p.sec === 'contact' && Math.random() < .4) { delete S.live[p.sid]; var n = 'live' + Date.now(); S.live[n] = { sid: n, sec: 'top', dev: rnd(['mobile', 'mobile', 'desktop']), src: rnd(['instagram', 'direct', 'facebook']), tz: 'Africa/Cairo', lang: 'en', newv: true, t: Date.now() }; }
-  }, 4200);
-}
 
 boot().catch(fail);
 })();
