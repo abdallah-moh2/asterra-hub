@@ -176,3 +176,4 @@ code,.code{font-family:ui-monospace,monospace;background:var(--bg2);padding:2px 
 .sw input:checked+i{background:var(--ok)}
 .sw input:checked+i::after{inset-inline-start:21px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tabs:empty{display:none}
