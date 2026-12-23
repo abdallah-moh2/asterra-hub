@@ -112,6 +112,11 @@ function makeApi(sb) {
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sales_runs' }, function (p) { cb('run', p); })
         .subscribe(function (st) { cb('status', st); });
     },
+    apps: function () { return paged(function () { return sb.from('job_applications').select('*').order('created_at', { ascending: false }); }); },
+    saveApp: function (id, patch) { return q(sb.from('job_applications').update(patch).eq('id', id)); },
+    delApp: async function (a) { if (a.cv_path) { try { await sb.storage.from('careers-cv').remove([a.cv_path]); } catch (e) {} } return q(sb.from('job_applications').delete().eq('id', a.id)); },
+    cvUrl: async function (path) { var r = await sb.storage.from('careers-cv').createSignedUrl(path, 600); if (r.error) throw r.error; return r.data.signedUrl; },
+    subscribeApps: function (cb) { sb.channel('apps-live').on('postgres_changes', { event: '*', schema: 'public', table: 'job_applications' }, cb).subscribe(); },
     intakeUrl: function () { var c = window.ASTERRA_CONFIG || {}; return { url: c.url + '/rest/v1/rpc/sales_intake', key: c.anonKey }; }
   };
 }
@@ -123,7 +128,7 @@ async function loadAll() {
   if (S.mgr) jobs.push(S.api.reps(), S.api.settings(), S.api.outs(new Date(Date.now() - 31 * 864e5).toISOString()));
   var r = await Promise.all(jobs);
   S.members = r[0]; S.leads = new Map(r[1].map(function (l) { return [l.id, l]; })); S.reports = r[2]; S.runs = r[3];
-  if (S.mgr) { S.reps = r[4] || []; S.settings = r[5]; S.outs = r[6] || []; }
+  if (S.mgr) { S.reps = r[4] || []; S.settings = r[5]; S.outs = r[6] || []; try { S.apps = S.api.apps ? await S.api.apps() : []; } catch (e) { S.apps = null; } }
 }
 var rt = 0;
 function render() { cancelAnimationFrame(rt); rt = requestAnimationFrame(draw); }
@@ -140,19 +145,19 @@ function onLive(kind, p) {
 }
 
 /* ---------- tabs ---------- */
-var MTABS = [['overview', 'لوحة السيلز'], ['leads', 'الداتا'], ['import', 'إضافة داتا'], ['reports', 'التقارير'], ['handover', 'التسليم'], ['team', 'الفريق والإعدادات']];
+var MTABS = [['overview', 'لوحة السيلز'], ['leads', 'الداتا'], ['import', 'إضافة داتا'], ['reports', 'التقارير'], ['handover', 'التسليم'], ['apps', 'المتقدمين'], ['team', 'الفريق والإعدادات']];
 var RTABS = [['today', 'النهارده'], ['follow', 'متابعاتي'], ['mine', 'كل أرقامي'], ['report', 'تقرير اليوم']];
 function drawTabs() {
   var tabs = S.mgr ? MTABS : RTABS;
   var counts = {};
-  if (S.mgr) { counts.handover = leadsArr().filter(function (l) { return l.status === 'won' && !l.client_id; }).length; }
+  if (S.mgr) { counts.handover = leadsArr().filter(function (l) { return l.status === 'won' && !l.client_id; }).length; counts.apps = (S.apps || []).filter(function (a) { return a.status === 'new'; }).length; }
   else { counts.follow = myFollow().length; counts.today = myToday().filter(function (l) { return !isDone(l); }).length; }
   $('#tabs').innerHTML = tabs.map(function (t) { return '<button data-tab="' + t[0] + '" aria-pressed="' + (S.tab === t[0]) + '">' + t[1] + (counts[t[0]] ? '<span class="cnt">' + counts[t[0]] + '</span>' : '') + '</button>'; }).join('');
 }
 $('#tabs').onclick = function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; S.tab = b.dataset.tab; S.page = 0; store('ast-sales-tab', S.tab); window.scrollTo(0, 0); render(); };
 function draw() {
   drawTabs();
-  var v = S.mgr ? ({ overview: vOverview, leads: vLeads, import: vImport, reports: vReports, handover: vHandover, team: vTeam }[S.tab] || vOverview)
+  var v = S.mgr ? ({ overview: vOverview, leads: vLeads, import: vImport, reports: vReports, handover: vHandover, apps: vApps, team: vTeam }[S.tab] || vOverview)
                : ({ today: vRepToday, follow: vRepFollow, mine: vRepMine, report: vRepReport }[S.tab] || vRepToday);
   var keep = document.activeElement && document.activeElement.id;
   var pos = keep && document.activeElement.selectionStart;
@@ -548,6 +553,87 @@ async function saveOutcome(id, k, o) {
   if (S.openLead === id) showLead(id, true);
 }
 
+/* =====================================================================
+   APPLICANTS (careers)
+   ===================================================================== */
+var AST = { new: 'جديد', contacted: 'اتكلمنا', interview: 'مقابلة', accepted: 'اتقبل', rejected: 'اترفض' };
+var ACLS = { new: 'assigned', contacted: 'follow_up', interview: 'meeting', accepted: 'won', rejected: 'lost' };
+var aChip = function (s) { return '<span class="chip st st-' + ACLS[s] + '">' + esc(AST[s] || s) + '</span>'; };
+var first = function (n) { return String(n || '').trim().split(/\s+/)[0] || ''; };
+var aWa = function (a, kind) {
+  var me = name(S.uid), f = first(a.name), t = kind === 'accept'
+    ? 'مبروك يا ' + f + '! 🎉 اتقبلت في فريق سيلز ASTERRA ADV.\nأول خطوة: ادخل على asterraadv.com/hub واعمل "حساب جديد"، واكتب اسمك واختار "سيلز"، وابعتلي هنا أول ما تخلص علشان أفعّلك وأبعتلك التدريب.'
+    : kind === 'reject' ? 'أهلاً ' + f + '، شكراً جداً على تقديمك في ASTERRA ADV. للأسف مش هنقدر نكمّل دلوقتي، وهنحتفظ بطلبك لو فيه فرصة مناسبة قدّام. بالتوفيق 🙏'
+    : 'أهلاً ' + f + '، معاك ' + me + ' من ASTERRA ADV بخصوص تقديمك على وظيفة السيلز. ينفع نتكلم ١٠ دقايق النهارده؟ قولّي الوقت اللي يناسبك.';
+  return 'https://wa.me/' + (a.phone_norm || '') + '?text=' + encodeURIComponent(t);
+};
+function vApps() {
+  if (S.apps === null) return '<section class="panel"><div class="ph"><h2>المتقدمين</h2></div><p class="note">لازم ملف <b>careers.sql</b> يتشغّل مرة واحدة في Supabase علشان التقديم يشتغل.</p><ol class="steps"><li>افتح <a href="https://supabase.com/dashboard/project/rgcracfaodvtpjabgukd/sql/new" target="_blank" rel="noopener">Supabase ← SQL Editor</a></li><li>افتح <a href="../careers.sql" target="_blank">الملف ده</a> وانسخه كله، والصقه هناك واضغط <b>Run</b></li><li>ارجع اعمل تحديث للصفحة</li></ol></section>';
+  var all = S.apps || [], f = S.af || 'active', q = (S.aq || '').trim().toLowerCase();
+  var cnt = {}; all.forEach(function (a) { cnt[a.status] = (cnt[a.status] || 0) + 1; });
+  var list = all.filter(function (a) {
+    if (f === 'active' && (a.status === 'rejected' || a.status === 'accepted')) return false;
+    if (f !== 'active' && f !== 'all' && a.status !== f) return false;
+    if (q && (a.name + ' ' + a.city + ' ' + a.last_job + ' ' + (a.phone_norm || '')).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  var tabs = [['active', 'محتاجين متابعة', (cnt.new || 0) + (cnt.contacted || 0) + (cnt.interview || 0)], ['new', 'جديد', cnt.new || 0], ['interview', 'مقابلة', cnt.interview || 0], ['accepted', 'اتقبل', cnt.accepted || 0], ['rejected', 'اترفض', cnt.rejected || 0], ['all', 'الكل', all.length]];
+  return '<section class="panel"><div class="ph"><h2>المتقدمين لوظيفة السيلز</h2><p>من صفحة <a href="/careers/" target="_blank" rel="noopener">asterraadv.com/careers</a></p><span class="sp"></span><button class="btn s ghost" id="cpCareers">انسخ رابط التقديم</button></div>' +
+    '<div class="filters" style="margin-bottom:14px"><div class="subtabs">' + tabs.map(function (t) { return '<button data-af="' + t[0] + '" aria-pressed="' + (f === t[0]) + '">' + t[1] + ' <span class="num">' + t[2] + '</span></button>'; }).join('') + '</div>' +
+    '<input class="inp q" id="aq" placeholder="دوّر بالاسم أو المدينة أو الرقم" value="' + esc(S.aq || '') + '"></div>' +
+    (list.length ? '<div class="cards">' + list.slice(0, 200).map(appCard).join('') + '</div>' : '<p class="empty">' + (all.length ? 'مفيش متقدمين بالفلتر ده.' : 'لسه محدش قدّم. انشر رابط التقديم على صفحاتك.') + '</p>') + '</section>';
+}
+function stars(a, big) { var r = a.rating || 0, o = ''; for (var i = 1; i <= 5; i++) o += '<button class="star" data-rate="' + i + '" data-aid="' + a.id + '" aria-label="' + i + ' من ٥" style="background:none;border:0;cursor:pointer;padding:0 1px;font-size:' + (big ? 24 : 17) + 'px;color:' + (i <= r ? '#f5b13d' : 'var(--faint)') + '">★</button>'; return '<span>' + o + '</span>'; }
+function appCard(a) {
+  var tags = [a.exp_years, a.hours, a.start_when].filter(Boolean).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join(' ') +
+    (a.exp_types || []).map(function (x) { return ' <span class="chip st st-received">' + esc(x) + '</span>'; }).join('');
+  return '<article class="lc"><div class="top1"><div><h3>' + esc(a.name) + '</h3><div class="meta">' + esc([a.age ? a.age + ' سنة' : '', a.city, a.education].filter(Boolean).join(' · ')) + '</div></div>' + aChip(a.status) + '</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap">' + tags + '</div>' +
+    (a.pitch ? '<div class="lastnote">“' + esc(a.pitch.length > 220 ? a.pitch.slice(0, 220) + '…' : a.pitch) + '”</div>' : '') +
+    '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between">' + stars(a) + '<span class="note">' + ago(a.created_at) + '</span></div>' +
+    '<div class="acts"><a class="btn s" target="_blank" rel="noopener" href="' + aWa(a) + '" data-contacted="' + a.id + '">واتساب</a><a class="btn s ghost" href="tel:+' + esc(a.phone_norm) + '">اتصال</a>' +
+    (a.cv_path ? '<button class="btn s ghost" data-cv="' + esc(a.cv_path) + '">الـ CV</button>' : '') + '<button class="btn s ghost" data-app="' + a.id + '">التفاصيل</button></div></article>';
+}
+function showApp(id) {
+  var a = (S.apps || []).find(function (x) { return x.id === id; }); if (!a) return;
+  S.openApp = id;
+  var yn = function (v) { return v === true ? 'أيوه' : v === false ? 'لأ' : ''; };
+  openDrawer('<div class="ph" style="margin:0"><h3>' + esc(a.name) + '</h3><span class="sp"></span><button class="ib" data-close aria-label="قفل">✕</button></div>' +
+    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + aChip(a.status) + stars(a, true) + '<span class="note">قدّم ' + ago(a.created_at) + '</span></div>' +
+    '<div class="acts"><a class="btn s" target="_blank" rel="noopener" href="' + aWa(a) + '" data-contacted="' + a.id + '">واتساب</a><a class="btn s ghost" href="tel:+' + esc(a.phone_norm) + '">اتصال</a>' + (a.cv_path ? '<button class="btn s ghost" data-cv="' + esc(a.cv_path) + '">افتح الـ CV</button>' : '') + '</div>' +
+    '<dl class="kvs"><dt>الموبايل</dt><dd dir="ltr" style="text-align:end">' + esc(a.phone) + '</dd>' + kv('الإيميل', a.email) + kv('السن', a.age) + kv('المحافظة', a.city) + kv('المؤهل', a.education) + kv('الإنجليزي', a.english) +
+      kv('الخبرة', a.exp_years) + kv('اشتغل في', (a.exp_types || []).join('، ')) + kv('آخر شغلانة', a.last_job) + kv('الساعات', a.hours) + kv('الأوقات', (a.times || []).join('، ')) + kv('يبدأ', a.start_when) +
+      kv('لابتوب', yn(a.has_laptop)) + kv('نت ثابت', yn(a.has_internet)) + kv('عرفنا منين', a.heard_from) + '</dl>' +
+    '<div class="f"><label>أول كلامه مع الدكتور</label><div class="lastnote" style="color:var(--ink);white-space:pre-wrap">' + esc(a.pitch || '—') + '</div></div>' +
+    (a.why ? '<div class="f"><label>ليه عاوز يشتغل معانا</label><div class="lastnote" style="color:var(--ink);white-space:pre-wrap">' + esc(a.why) + '</div></div>' : '') +
+    '<div class="f"><label for="aSt">الحالة</label><select class="sel" id="aSt">' + Object.keys(AST).map(function (k) { return '<option value="' + k + '"' + (a.status === k ? ' selected' : '') + '>' + AST[k] + '</option>'; }).join('') + '</select></div>' +
+    '<div class="f"><label for="aNotes">ملاحظاتك</label><textarea class="inp" id="aNotes" maxlength="3000" placeholder="انطباعك من المكالمة أو المقابلة">' + esc(a.notes || '') + '</textarea><button class="btn s ghost" id="aSaveNotes">احفظ الملاحظات</button></div>' +
+    '<div class="acts"><button class="btn ok" data-accept="' + a.id + '">اقبله وابعتله خطوات التسجيل</button><button class="btn ghost" data-reject="' + a.id + '">ارفضه</button></div>' +
+    '<button class="btn s bad" data-delapp="' + a.id + '" style="justify-self:start">امسح الطلب</button>');
+}
+async function setApp(id, patch, msg) {
+  patch.reviewed_by = S.uid; patch.reviewed_at = new Date().toISOString();
+  await S.api.saveApp(id, patch);
+  S.apps = (S.apps || []).map(function (a) { return a.id === id ? Object.assign({}, a, patch) : a; });
+  if (msg) toast(msg, 'ok');
+  render(); if (S.openApp === id && !$('#drawer').hidden) showApp(id);
+}
+document.addEventListener('click', async function (e) {
+  var t = e.target, b;
+  if ((b = t.closest('[data-af]'))) { S.af = b.dataset.af; render(); return; }
+  if ((b = t.closest('[data-app]'))) { showApp(b.dataset.app); return; }
+  if ((b = t.closest('[data-rate]'))) { var r = +b.dataset.rate, ap = (S.apps || []).find(function (x) { return x.id === b.dataset.aid; }); await run(null, function () { return setApp(b.dataset.aid, { rating: ap && ap.rating === r ? null : r }); }); return; }
+  if ((b = t.closest('[data-cv]'))) { var w = window.open('', '_blank'); await run(b, async function () { var u = await S.api.cvUrl(b.dataset.cv); if (w) w.location = u; else location.href = u; }); return; }
+  if ((b = t.closest('[data-contacted]'))) { var ca = (S.apps || []).find(function (x) { return x.id === b.dataset.contacted; }); if (ca && ca.status === 'new') setApp(ca.id, { status: 'contacted' }).catch(function () {}); return; }
+  if ((b = t.closest('[data-accept]'))) { var aa = (S.apps || []).find(function (x) { return x.id === b.dataset.accept; }); window.open(aWa(aa, 'accept'), '_blank'); await run(b, function () { return setApp(aa.id, { status: 'accepted' }, 'اتقبل ✓ ابعتله الرسالة على واتساب'); }); return; }
+  if ((b = t.closest('[data-reject]'))) { var ra = (S.apps || []).find(function (x) { return x.id === b.dataset.reject; }); if (!await confirmAsk('ترفض ' + ra.name + '؟ هيفتحلك واتساب برسالة اعتذار مهذبة تبعتها لو حابب.')) return; window.open(aWa(ra, 'reject'), '_blank'); await run(null, function () { return setApp(ra.id, { status: 'rejected' }, 'اتسجل إنه اترفض'); }); return; }
+  if ((b = t.closest('[data-delapp]'))) { var da = (S.apps || []).find(function (x) { return x.id === b.dataset.delapp; }); if (!await confirmAsk('تمسح طلب ' + da.name + ' والـ CV بتاعه نهائي؟')) return; await run(b, async function () { await S.api.delApp(da); S.apps = S.apps.filter(function (x) { return x.id !== da.id; }); closeDrawer(); toast('اتمسح'); render(); }); return; }
+  if (t.id === 'aSaveNotes') { await run(t, function () { return setApp(S.openApp, { notes: $('#aNotes').value }, 'اتحفظت'); }); return; }
+  if (t.id === 'cpCareers') { try { await navigator.clipboard.writeText('https://asterraadv.com/careers/'); toast('اتنسخ الرابط', 'ok'); } catch (x) { toast('asterraadv.com/careers'); } return; }
+});
+document.addEventListener('change', async function (e) { if (e.target.id === 'aSt') { var v = e.target.value; await run(null, function () { return setApp(S.openApp, { status: v }, 'اتغيرت لـ ' + AST[v]); }); } });
+document.addEventListener('input', function (e) { if (e.target.id === 'aq') { S.aq = e.target.value; clearTimeout(S.aqt); S.aqt = setTimeout(render, 150); } });
+
 /* ---------- events ---------- */
 document.addEventListener('click', async function (e) {
   var t = e.target, b;
@@ -674,6 +760,7 @@ async function boot() {
     $('#loading').hidden = true; $('#gate').hidden = true; $('#app').hidden = false;
     render();
     S.api.subscribe(onLive);
+    if (S.mgr && S.api.subscribeApps) S.api.subscribeApps(function (p) { if (!S.apps) return; if (p.eventType === 'DELETE') S.apps = S.apps.filter(function (a) { return a.id !== (p.old && p.old.id); }); else { S.apps = S.apps.filter(function (a) { return a.id !== p.new.id; }); S.apps.unshift(p.new); S.apps.sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); }); if (p.eventType === 'INSERT') toast('متقدم جديد: ' + p.new.name, 'ok'); } render(); });
     setInterval(function () { refreshLeads().catch(function () {}); }, 120000);
     setInterval(function () { if (hourNow() >= ((S.settings || {}).run_hour || 9) && !todayRun().length) S.api.rpc('sales_distribute', { p_manual: false }).then(refreshAll).catch(function () {}); }, 300000);
   } catch (e) {
