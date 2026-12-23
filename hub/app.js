@@ -54,9 +54,9 @@ const TYPES = {
     { k: 'goals', l: 'الأهداف', t: 'textarea' }] }
 };
 const PRI = { urgent: { n: 'عاجل', c: '#e0364b' }, high: { n: 'مهم', c: '#e98500' }, normal: { n: 'عادي', c: '#7c8db5' } };
-const KINDS = { manager: 'مسئول', team: 'فريق العمل', client: 'عميل' };
+const KINDS = { manager: 'مسئول', team: 'فريق العمل', sales: 'سيلز', client: 'عميل' };
 const TITLES = ['أكاونت مانجر', 'كونتنت كريتور', 'ديزاينر', 'مونتير', 'ميديا باير', 'فوتوجرافر'];
-const roleLbl = id => { const m = S.members[id]; if (!m) return ''; return m.owner ? 'المالك' : m.kind === 'manager' ? 'مسئول' + (m.title ? ' · ' + m.title : '') : m.kind === 'client' ? 'عميل' : (m.title || 'فريق العمل'); };
+const roleLbl = id => { const m = S.members[id]; if (!m) return ''; return m.owner ? 'المالك' : m.kind === 'manager' ? 'مسئول' + (m.title ? ' · ' + m.title : '') : m.kind === 'client' ? 'عميل' : m.kind === 'sales' ? 'سيلز' : (m.title || 'فريق العمل'); };
 const OK_COLOR = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#7c8db5';
 
 /* ============ الحالة ============ */
@@ -102,7 +102,7 @@ const all = () => Object.values(S.req);
 const visible = () => role() === 'client' ? all().filter(r => r.clientId === myClient()) : all();
 const isLate = r => r.stage !== 'done' && r.deadline && dleft(r.deadline) < 0;
 const urg = r => (r.priority === 'urgent' ? -1000 : r.priority === 'high' ? -100 : 0) + (r.deadline ? dleft(r.deadline) : 999);
-const teamList = () => Object.entries(S.members).filter(([, m]) => m.status === 'active' && m.kind !== 'client').map(([id]) => id);
+const teamList = () => Object.entries(S.members).filter(([, m]) => m.status === 'active' && m.kind !== 'client' && m.kind !== 'sales').map(([id]) => id);
 const usage = (cid, type) => all().filter(r => r.clientId === cid && r.type === type && thisMonth(r.createdAt) && !r.cancelled).length;
 const safeUrl = u => /^https:\/\//i.test(u) ? u : '';
 const fileUrl = f => /^https:\/\//.test(f.url || '') ? f.url : /^[\w.~:@+-]+$/.test(f.id || '') ? '/_blob/' + f.id : '';
@@ -207,7 +207,8 @@ const NAV = {
 };
 function renderNav() {
   const r = role();
-  $('#nav').innerHTML = (NAV[r] || []).map(([k, n]) => `<a href="#${k}" class="${S.view === k ? 'on' : ''}">${n}</a>`).join('') + (r === 'manager' && !S.viewAs ? '<a href="analytics/">إحصائيات الموقع ↗</a>' : '');
+  if (r === 'sales' && !S.viewAs) { location.replace('sales/'); return; }
+  $('#nav').innerHTML = (NAV[r] || []).map(([k, n]) => `<a href="#${k}" class="${S.view === k ? 'on' : ''}">${n}</a>`).join('') + (r === 'manager' && !S.viewAs ? '<a href="sales/">السيلز ↗</a><a href="analytics/">إحصائيات الموقع ↗</a>' : '');
   $('#newBtn').hidden = !r || !S.canWrite;
   $('#q').hidden = !r || r === 'client';
   $('#bell').hidden = !r;
@@ -806,11 +807,11 @@ VIEWS.team = {
     const cs = Object.entries(S.clients);
     const cSel = (id, m) => `<select class="sel" data-mclient="${h(id)}" ${m.kind !== 'client' ? 'hidden' : ''}><option value="">اختار العميل</option>${cs.map(([cid, c]) => `<option value="${h(cid)}" ${m.clientId === cid ? 'selected' : ''}>${h(c.name)}</option>`).join('')}</select>`;
     const canM = (id, m) => id !== S.uid && !m.owner && (S.isOwner || m.kind !== 'manager');
-    const kSel = (id, m) => !canM(id, m) ? `<span class="pill">${h(m.owner ? 'المالك' : KINDS[m.kind] || '')}</span>` : `<select class="sel" data-mkind="${h(id)}">${Object.entries(KINDS).filter(([k]) => S.isOwner || k !== 'manager').map(([k, n]) => `<option value="${k}" ${m.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+    const kSel = (id, m) => !canM(id, m) ? `<span class="pill">${h(m.owner ? 'المالك' : KINDS[m.kind] || '')}</span>` : `<select class="sel" data-mkind="${h(id)}">${Object.entries(KINDS).filter(([k]) => S.isOwner || k !== 'manager').map(([k, n]) => `<option value="${k}" ${(m.ask === 'sales' && m.kind === 'team' ? 'sales' : m.kind) === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
     const tSel = (id, m) => !canM(id, m) ? h(m.title || '—') : `<select class="sel" data-mtitle="${h(id)}"><option value="">—</option>${[...new Set([...TITLES, m.title].filter(Boolean))].map(t => `<option ${m.title === t ? 'selected' : ''}>${h(t)}</option>`).join('')}</select>`;
     const sampleN = all().filter(r => r.sample).length + Object.values(S.clients).filter(c => c.sample).length;
     const s = S.settings;
-    return `${pend.length ? `<h2 class="sec">مستنيين موافقتك<span>${pend.length}</span></h2><div class="rows">${pend.map(([id, m]) => `<div class="row" style="cursor:default;grid-template-columns:1fr auto auto auto"><div><h4>${h(nm(id))}</h4><div class="meta">طلب ينضم كـ ${KINDS[m.kind] || ''}${m.title ? ' · ' + h(m.title) : ''} · ${ago(m.at)}</div></div>${kSel(id, m)}${cSel(id, m)}<div class="act"><button class="btn g s" data-approve="${h(id)}">وافق</button><button class="btn r s" data-rm="${h(id)}">ارفض</button></div></div>`).join('')}</div>` : ''}
+    return `${pend.length ? `<h2 class="sec">مستنيين موافقتك<span>${pend.length}</span></h2><div class="rows">${pend.map(([id, m]) => `<div class="row" style="cursor:default;grid-template-columns:1fr auto auto auto"><div><h4>${h(nm(id))}</h4><div class="meta">طلب ينضم كـ ${m.ask === 'sales' ? 'سيلز' : KINDS[m.kind] || ''}${m.title ? ' · ' + h(m.title) : ''} · ${ago(m.at)}</div></div>${kSel(id, m)}${cSel(id, m)}<div class="act"><button class="btn g s" data-approve="${h(id)}">وافق</button><button class="btn r s" data-rm="${h(id)}">ارفض</button></div></div>`).join('')}</div>` : ''}
      <h2 class="sec">الأعضاء<span>${act.length}</span></h2>
      ${act.length ? `<div class="panel" style="padding:6px 10px"><table class="t stack"><thead><tr><th>الاسم</th><th>النوع</th><th>المسمى / العميل</th><th>مفتوح عليه</th><th></th></tr></thead><tbody>${act.sort((a, b) => (b[1].owner ? 2 : b[1].kind === 'manager' ? 1 : 0) - (a[1].owner ? 2 : a[1].kind === 'manager' ? 1 : 0)).map(([id, m]) => `<tr><td><i class="av">${h(ini(id))}</i> ${h(nm(id))}${id === S.uid ? ' (إنت)' : ''}</td><td>${kSel(id, m)}</td><td>${m.kind === 'client' ? (canM(id, m) ? cSel(id, m) : h(S.clients[m.clientId]?.name || '—')) : tSel(id, m)}</td><td>${all().filter(r => r.assignee === id && r.stage !== 'done').length}</td><td>${canM(id, m) ? `<button class="btn r s" data-rm="${h(id)}">شيله</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">لسه محدش انضم.</p>'}
      <div class="hint" style="margin-top:12px"><b>الأدوار:</b> <b>المالك</b> محدش يقدر يغيّر صلاحياته أو يشيله. <b>المسئول</b> بيوافق على الأعضاء ويشيلهم، ويعدّل العملاء والباقات، ويمسح الطلبات والخطط، لكن ما يقدرش يلمس المالك أو أي مسئول تاني. الترقية لمسئول للمالك بس.</div>
@@ -865,6 +866,7 @@ function renderJoin() {
    <div class="f"><label for="jName">اسمك</label><input class="inp" id="jName" maxlength="60" placeholder="الاسم اللي هيظهر للفريق"></div>
    <div class="opts">${S.isMgr || !Object.keys(S.members).length ? '<label class="opt"><input type="radio" name="k" value="manager" checked><span><b>من إدارة أستيرا</b><br><small class="note">توزيع الشغل، العملاء، الباقات، والتقارير.</small></span></label>' : ''}
     <label class="opt"><input type="radio" name="k" value="team" ${S.isMgr || !Object.keys(S.members).length ? '' : 'checked'}><span><b>في فريق أستيرا</b><br><small class="note">مصمم، مونتير، كاتب محتوى، ميديا باير…</small></span></label>
+    <label class="opt"><input type="radio" name="k" value="sales"><span><b>سيلز</b><br><small class="note">بتكلم الدكاترة وبتقفل صفقات لأستيرا.</small></span></label>
     <label class="opt"><input type="radio" name="k" value="client"><span><b>عميل</b><br><small class="note">عيادة أو شركة بتطلب شغل من أستيرا.</small></span></label></div>
    <div class="f" id="jTitleW"><label for="jTitle">المسمى الوظيفي</label><input class="inp" id="jTitle" list="titlesDL" placeholder="مثلاً: ديزاينر"><datalist id="titlesDL">${TITLES.map(t => `<option value="${t}">`).join('')}</datalist></div>
    <div class="f" id="jClientW" hidden><label for="jClient">اسم العيادة / الشركة</label><input class="inp" id="jClient" placeholder="هنربطه ببيانات عيادتك"></div>
@@ -872,16 +874,16 @@ function renderJoin() {
 }
 document.addEventListener('change', e => {
   if (e.target.name !== 'k') return;
-  $('#jClientW').hidden = e.target.value !== 'client'; $('#jTitleW').hidden = e.target.value === 'client';
+  $('#jClientW').hidden = e.target.value !== 'client'; $('#jTitleW').hidden = e.target.value === 'client' || e.target.value === 'sales';
 });
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'joinF') return;
   e.preventDefault();
-  const k = $('input[name=k]:checked').value;
+  const kRaw = $('input[name=k]:checked').value, k = kRaw === 'sales' ? 'team' : kRaw;
   const name = $('#jName').value.trim().slice(0, 60);
   if (!name) { toast('اكتب اسمك', 'err'); $('#jName').focus(); return; }
   const boot = S.isMgr || !Object.keys(S.members).length;
-  const d = { name, kind: k, title: k === 'client' ? '' : $('#jTitle').value.trim().slice(0, 60), clientId: '', clientHint: k === 'client' ? $('#jClient').value.trim().slice(0, 80) : '', status: boot && k === 'manager' ? 'active' : 'pending', at: Date.now() };
+  const d = { name, kind: k, title: k === 'client' ? '' : kRaw === 'sales' ? 'سيلز' : $('#jTitle').value.trim().slice(0, 60), ask: kRaw === 'sales' ? 'sales' : '', clientId: '', clientHint: k === 'client' ? $('#jClient').value.trim().slice(0, 80) : '', status: boot && k === 'manager' ? 'active' : 'pending', at: Date.now() };
   if (boot && k === 'manager') { d.owner = true; d.title = d.title || 'المالك'; }
   if (k === 'client') { const hit = Object.entries(S.clients).find(([, c]) => c.name === d.clientHint); if (hit) d.clientId = hit[0]; }
   await api.saveMember(S.uid, d);
@@ -890,7 +892,7 @@ document.addEventListener('submit', async e => {
 
 /* ============ شات الفريق جوه كل طلب ============ */
 const CH = { rid: '', msgs: [], unsub: null, readT: 0, seen: null };
-const staffId = id => id && S.members[id] && S.members[id].kind !== 'client';
+const staffId = id => id && S.members[id] && !['client', 'sales'].includes(S.members[id].kind);
 const chatMembers = rid => { const r = S.req[rid] || {}, c = S.chats?.[rid] || {}; return [...new Set([...(c.members || []), r.assignee, r.createdBy].filter(staffId))]; };
 const inChat = rid => isTeam() && !S.viewAs && chatMembers(rid).includes(S.uid);
 const canChat = rid => inChat(rid) || (S.isOwner && !S.viewAs);
@@ -950,7 +952,7 @@ function applyTab() {
 }
 function renderChatHead() {
   const rid = S.open; if (!rid || !$('#chatHd')) return;
-  const mem = chatMembers(rid), others = Object.entries(S.members).filter(([id, m]) => m.status === 'active' && m.kind !== 'client' && !mem.includes(id));
+  const mem = chatMembers(rid), others = Object.entries(S.members).filter(([id, m]) => m.status === 'active' && m.kind !== 'client' && m.kind !== 'sales' && !mem.includes(id));
   put($('#chatHd'), `<div class="chat-hd"><div class="ppl">${mem.map(id => `<span class="pill" title="${h(roleLbl(id))}"><i class="av">${h(ini(id))}</i>${h(nm(id))}<small>${h(roleLbl(id))}</small></span>`).join('') || '<span class="note">لسه محدش في المحادثة. المسؤول عن الطلب واللي عمله بيدخلوا لوحدهم.</span>'}</div>
    ${canChat(rid) && others.length && S.canWrite ? `<select class="sel" id="chatAdd" aria-label="ضيف حد للمحادثة"><option value="">+ ضيف حد</option>${others.map(([id]) => `<option value="${h(id)}">${h(nm(id))} · ${h(roleLbl(id))}</option>`).join('')}</select>` : ''}</div>`);
   renderChatBadge();
@@ -1281,7 +1283,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'aiNote' && r) { api.addComment(r.id, { by: S.uid || '', at: Date.now(), text: $('#aiOut').textContent.slice(0, 4000), internal: true }); toast('اتحفظت كملاحظة داخلية', 'ok'); return; }
   if (t.id === 'approveAll') return;
   const ap = t.closest('[data-approve]');
-  if (ap) { const id = ap.dataset.approve, m = S.members[id]; if (m.kind === 'client' && !m.clientId) return toast('اختار العميل اللي الحساب ده تبعه الأول', 'warn'); api.saveMember(id, { ...m, status: 'active' }); toast('اتضاف للفريق', 'ok'); return; }
+  if (ap) { const id = ap.dataset.approve, m = S.members[id]; if (m.kind === 'client' && !m.clientId) return toast('اختار العميل اللي الحساب ده تبعه الأول', 'warn'); api.saveMember(id, { ...m, kind: m.ask === 'sales' && m.kind === 'team' ? 'sales' : m.kind, status: 'active' }); toast(m.ask === 'sales' ? 'اتضاف للسيلز' : 'اتضاف للفريق', 'ok'); return; }
   const rm = t.closest('[data-rm]');
   if (rm) { if (await ask('تشيل العضو ده من السيستم؟ (علشان تمنعه نهائي شيله كمان من Share)', 'شيله')) api.delMember(rm.dataset.rm); return; }
   if (t.id === 'sSave') {
