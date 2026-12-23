@@ -22,3 +22,9 @@
 - التجهيز: شغّل `hub/sales.sql` مرة واحدة في Supabase SQL Editor.
 - السيلز بيسجّل في الهَب ويختار "سيلز"، والإدارة توافق عليه.
 - التوزيع اليومي التلقائي حسب الأداء (pg_cron على السيرفر، ولو مش متاح أول ما حد يفتح الصفحة بعد ساعة التوزيع).
+
+## صفحة الوظايف (asterraadv.com/careers)
+- كل الوظايف وأسئلتها في `careers/jobs.js`. بعد أي تعديل شغّل: `node tools/build-careers.js` (بيولّد صفحة لكل وظيفة: `/careers/<id>/`).
+- شكل الصفحة في `tools/careers.template.html` و `tools/careers.css`.
+- قاعدة البيانات: `hub/careers.sql` (جدول `careers_jobs` للفتح والقفل، و `job_applications` للطلبات).
+- المراجعة وفتح وقفل الوظايف: الهَب ← السيلز ← المتقدمين (`/hub/sales/#apps`).

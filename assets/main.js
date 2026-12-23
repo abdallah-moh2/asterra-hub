@@ -31,7 +31,7 @@
 
   /* ---------------- I18N ---------------- */
   var EN = {
-    skip: 'Skip to content', brand: 'Asterra ADV', n1: 'Services', n2: 'Work', n3: 'Packages', n4: 'About', n5: 'Contact', n6: 'How we work', n7: 'FAQ',
+    skip: 'Skip to content', brand: 'Asterra ADV', n1: 'Services', n2: 'Work', n3: 'Packages', n4: 'About', n5: 'Contact', n6: 'How we work', n7: 'FAQ', n8: 'Careers',
     h1a: 'The Arab world’s', h1b: 'boldest marketing house', explore: 'Explore',
     about_h: 'Asterra is an independent creative agency <em>building brands that grow.</em>',
     about_p1: 'We work with doctors, clinics and companies across Egypt, Saudi Arabia and the Arab world. We understand how customers choose — and turn that into identity, content and ads that perform.',

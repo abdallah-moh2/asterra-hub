@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- الملف ده بيتولّد من tools/careers.template.html — عدّل هناك وشغّل: node tools/build-careers.js -->
+{{HEAD}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ASTERRA ADV">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050B2E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+<link rel="apple-touch-icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800;900&family=Readex+Pro:wght@300;400;500;600;700&family=Barlow+Condensed:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>{{CSS}}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/assets/mark-white.png" alt="ASTERRA ADV"><span>ASTERRA ADV</span></a>
+  <span class="sp"></span>
+  <a class="btn s" id="topcta" href="#jobs">الوظايف</a>
+</div></header>
+
+<main id="app"><div class="wrap loading">بنحمّل…</div></main>
+
+<footer class="foot"><div class="wrap"><span>© ٢٠٢٦ ASTERRA ADV · الإسكندرية</span><span class="sp"></span><a href="/careers/">كل الوظايف</a><a href="/">الموقع</a><a href="https://www.instagram.com/asterra.adv" target="_blank" rel="noopener">إنستجرام</a></div></footer>
+
+<script src="/hub/config.js"></script>
+<script src="/careers/jobs.js?v={{VER}}"></script>
+<script>
+(function () {
+'use strict';
+var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var C = window.ASTERRA_CONFIG || {}, JOBS = window.ASTERRA_JOBS || [], JOB_ID = window.ASTERRA_JOB || '';
+var app = $('#app');
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var strip = function (s) { return String(s || '').replace(/<[^>]+>/g, ''); };
+var AR = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
+var icon = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+var hdr = { apikey: C.anonKey, Authorization: 'Bearer ' + C.anonKey };
+
+/* ?job=designer → /careers/designer/ */
+var qj = new URLSearchParams(location.search).get('job');
+if (!JOB_ID && qj && JOBS.some(function (j) { return j.id === qj; })) { location.replace('/careers/' + qj + '/' + location.hash); return; }
+var JOB = JOBS.find(function (j) { return j.id === JOB_ID; }) || null;
+
+/* اللي مفتوح ومقفول (من الهَب). لو ماعرفناش نجيبه، بنعرض الكل */
+var openMap = null;
+var openP = (C.url ? fetch(C.url + '/rest/v1/careers_jobs?select=id,open', { headers: hdr }).then(function (r) { return r.ok ? r.json() : null; }) : Promise.resolve(null))
+  .then(function (rows) { if (Array.isArray(rows)) { openMap = {}; rows.forEach(function (r) { openMap[r.id] = r.open; }); } }).catch(function () {});
+var isOpen = function (id) { return !openMap || openMap[id] !== false; };
+function rise() {
+  if (!('IntersectionObserver' in window)) return $$('.rise').forEach(function (el) { el.classList.add('in'); });
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
+  $$('.rise').forEach(function (el) { io.observe(el); });
+}
+function jobCard(j) {
+  return '<a class="job rise" href="/careers/' + j.id + '/"><span class="ic">' + icon(j.icon) + '</span><div><div class="jen">' + esc(j.en) + '</div><h3>' + esc(j.title) + '</h3><p>' + esc(j.blurb) + '</p><div class="tags">' + j.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div></div><span class="go">قدّم ←</span></a>';
+}
+function openJobs() { return JOBS.filter(function (j) { return isOpen(j.id); }); }
+
+/* ================= كل الوظايف ================= */
+function renderList() {
+  var list = openJobs();
+  app.innerHTML =
+    '<section class="hero"><div class="wrap"><div class="kick"><i></i>WE\'RE HIRING</div>' +
+    '<h1>اشتغل مع<br><em>ASTERRA ADV</em></h1>' +
+    '<p class="lead">وكالة تسويق في إسكندرية بتشتغل مع دكاترة وعيادات وشركات في مصر والسعودية. بندوّر على ناس شاطرة تكبر معانا. اختار الوظيفة اللي تناسبك، وقدّم في دقيقتين.</p>' +
+    '<a class="btn" href="#jobs">شوف الوظايف المفتوحة ↓</a></div></section>' +
+    '<section class="sec" id="jobs"><div class="wrap"><h2 class="rise">الوظايف المفتوحة' + (list.length ? '<span class="cnt">' + AR(list.length) + '</span>' : '') + '</h2>' +
+    (list.length ? '<div class="jobs">' + list.map(jobCard).join('') + '</div>' : '<div class="closed"><h3>مفيش وظايف مفتوحة دلوقتي</h3><p>تابعنا على <a href="https://www.instagram.com/asterra.adv" target="_blank" rel="noopener">إنستجرام</a>، وأول ما نفتح تقديم هنعلن.</p></div>') +
+    '</div></section>' +
+    '<section class="sec"><div class="wrap"><h2 class="rise">التقديم بيمشي إزاي؟</h2><div class="how">' +
+    '<div class="rise"><b>تختار وظيفتك وتقدّم</b>فورم قصير من الموبايل، وأسئلته على مقاس الوظيفة اللي اخترتها.</div>' +
+    '<div class="rise"><b>بنراجع طلبك</b>كل طلب بنقراه بنفسنا، وأهم حاجة عندنا السؤال الأخير اللي بيوريّنا أسلوبك.</div>' +
+    '<div class="rise"><b>بنكلمك على واتساب</b>لو طلبك مناسب، بنكلمك ونتفق على مقابلة.</div>' +
+    '</div></div></section>';
+  $('#topcta').href = '#jobs'; $('#topcta').textContent = 'الوظايف';
+  rise();
+}
+
+/* ================= وظيفة واحدة ================= */
+var COMMON1 = { h: 'بياناتك', f: [
+  { k: 'name', t: 'text', l: 'الاسم بالكامل', req: 1, max: 120, ac: 'name', col: 1, err: 'اكتب اسمك بالكامل', min: 3 },
+  { k: 'phone', t: 'tel', l: 'رقم الموبايل (واتساب)', req: 1, max: 40, ac: 'tel', ph: '01xxxxxxxxx', col: 1, half: 1 },
+  { k: 'age', t: 'number', l: 'السن', req: 1, col: 1, half: 1 },
+  { k: 'city', t: 'text', l: 'المحافظة', req: 1, max: 80, list: 'cities', col: 1, half: 1, err: 'اكتب محافظتك' },
+  { k: 'email', t: 'email', l: 'الإيميل', max: 120, ac: 'email', col: 1, half: 1 }
+] };
+var CITIES = ['الإسكندرية', 'القاهرة', 'الجيزة', 'البحيرة', 'الغربية', 'الدقهلية', 'الشرقية', 'المنوفية', 'القليوبية', 'كفر الشيخ', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'الفيوم', 'بني سويف', 'مطروح'];
+function lastStep(j) {
+  var f = [{ k: 'key_a', t: 'textarea', l: j.key.q, ph: j.key.ph, req: 1, min: j.key.min, max: 3000, counter: 1, err: 'جاوب على السؤال ده (' + AR(j.key.min) + ' حرف على الأقل)' }];
+  if (j.portfolio) f.push({ k: 'portfolio', t: 'text', l: j.portfolio.l, small: j.portfolio.req ? '' : 'اختياري', ph: j.portfolio.ph, req: j.portfolio.req, max: 400, ltr: 1, link: 1 });
+  f.push({ k: 'why', t: 'textarea', l: 'ليه عاوز تشتغل معانا؟', max: 2000, rows: 3 });
+  f.push({ t: 'cv' });
+  f.push({ k: 'heard_from', t: 'select', l: 'عرفت عن الوظيفة منين؟', o: ['فيسبوك', 'إنستجرام', 'لينكدإن', 'واتساب', 'واحد صاحبي', 'تاني'] });
+  f.push({ k: 'consent', t: 'agree', l: 'موافق إن ASTERRA ADV تحتفظ ببياناتي دي علشان تراجع طلبي وتتواصل معايا.', req: 1, err: 'لازم توافق على حفظ بياناتك', skip: 1 });
+  return { h: j.lastH || 'وريّنا شغلك', f: f };
+}
+function field(x) {
+  var id = 'f_' + x.k, req = x.req ? ' <span class="req">*</span>' : '', sm = x.small ? ' <small>(' + esc(x.small) + ')</small>' : '';
+  if (x.t === 'cv') return '<div class="f"><span class="l">الـ CV بتاعك <small>(اختياري · PDF أو Word أو صورة · لحد ٥ ميجا)</small></span><label class="drop" id="drop"><input type="file" id="cv" accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp" class="sr"><b>اضغط وارفع الـ CV</b><small id="cvName">أو اسحبه هنا</small></label></div>';
+  if (x.t === 'agree') return '<label class="check"><input type="checkbox" id="' + id + '" name="' + x.k + '" value="موافق"><span>' + x.l + req + '</span></label>';
+  if (x.t === 'radio' || x.t === 'checks') return '<div class="f"><span class="l">' + esc(x.l) + sm + req + '</span><div class="chips" id="' + id + '">' + x.o.map(function (o) { return '<label class="chip"><input type="' + (x.t === 'radio' ? 'radio' : 'checkbox') + '" name="' + x.k + '" value="' + esc(o) + '"><span>' + esc(o) + '</span></label>'; }).join('') + '</div></div>';
+  var lab = '<label for="' + id + '">' + esc(x.l) + sm + req + '</label>';
+  if (x.t === 'select') return '<div class="f">' + lab + '<select class="inp" id="' + id + '" name="' + x.k + '"><option value="">اختار</option>' + x.o.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('') + '</select></div>';
+  if (x.t === 'textarea') return '<div class="f">' + lab + '<textarea class="inp" id="' + id + '" name="' + x.k + '" maxlength="' + (x.max || 2000) + '"' + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') + (x.rows ? ' style="min-height:' + (x.rows * 32 + 20) + 'px"' : '') + '></textarea>' + (x.counter ? '<div class="count" id="cnt_' + x.k + '">٠ / ' + AR(x.min) + ' حرف على الأقل</div>' : '') + '</div>';
+  var type = x.t === 'tel' ? 'tel' : x.t === 'number' ? 'number' : x.t === 'email' ? 'email' : 'text';
+  return '<div class="f">' + lab + '<input class="inp" id="' + id + '" name="' + x.k + '" type="' + type + '"' + (x.max ? ' maxlength="' + x.max + '"' : '') + (x.ac ? ' autocomplete="' + x.ac + '"' : '') + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') +
+    (x.list ? ' list="' + x.list + '"' : '') + (x.t === 'number' ? ' inputmode="numeric" min="16" max="70"' : '') + (x.t === 'tel' ? ' inputmode="tel"' : '') + (x.t === 'tel' || x.t === 'email' || x.ltr ? ' dir="ltr"' : '') + '></div>';
+}
+function fields(list) {
+  var out = '', i = 0;
+  while (i < list.length) {
+    if (list[i].half && list[i + 1] && list[i + 1].half) { out += '<div class="row2">' + field(list[i]) + field(list[i + 1]) + '</div>'; i += 2; }
+    else { out += field(list[i]); i++; }
+  }
+  return out;
+}
+function box(n, h, items) { return '<div class="box rise"><h3><b>' + n + '</b>' + h + '</h3><ul>' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>'; }
+
+var STEPS = [], step = 1, cvFile = null, KEY = '', form;
+function renderJob(j) {
+  STEPS = [COMMON1].concat(j.steps, [lastStep(j)]);
+  KEY = 'ast-careers-' + j.id;
+  var open = isOpen(j.id), N = STEPS.length;
+  var boxes = j.give ? box('١', 'هتعمل إيه', j.do) + box('٢', 'إحنا هنديك', j.give) + box('٣', 'محتاجين منك', j.need)
+    : box('١', 'هتعمل إيه', j.do) + box('٢', 'محتاجين منك', j.need) +
+      '<div class="box rise"><h3><b>٣</b>نظام الشغل</h3><ul><li>نظام الشغل والمرتب بنتفق عليهم في المقابلة.</li><li>قولّنا في الفورم يناسبك حضوري ولا أونلاين، فول تايم ولا بارت تايم.</li></ul></div>';
+  var others = openJobs().filter(function (o) { return o.id !== j.id; });
+  app.innerHTML =
+    '<section class="hero sm"><div class="wrap"><a class="crumb" href="/careers/">→ كل الوظايف</a>' +
+    '<div class="kick"><i></i>WE\'RE HIRING · ' + esc(j.en) + '</div>' +
+    '<h1>مطلوب <em>' + esc(j.title) + '</em></h1><p class="lead">' + esc(j.lead) + '</p>' +
+    '<ul class="perks">' + j.tags.map(function (t) { return '<li>' + icon('M20 6 9 17l-5-5') + esc(t) + '</li>'; }).join('') + '</ul>' +
+    (open ? '<a class="btn" href="#apply">قدّم في دقيقتين ←</a>' : '') + '</div></section>' +
+    '<section class="sec"><div class="wrap"><h2 class="rise">تفاصيل الشغل</h2><div class="cols">' + boxes + '</div>' +
+    (j.terms ? '<p class="termsnote rise"><b>نظام الشغل:</b> ' + esc(j.terms) + '</p>' : '') + '</div></section>' +
+    '<section class="sec" id="apply"><div class="wrap">' + (open ? formHtml(j, N) :
+      '<div class="closed"><h3>التقديم على الوظيفة دي مقفول دلوقتي</h3><p>شكراً لاهتمامك. تابعنا على إنستجرام، وأول ما نفتح التقديم تاني هنعلن.</p></div>' +
+      (others.length ? '<h2>وظايف تانية مفتوحة</h2><div class="jobs">' + others.map(jobCard).join('') + '</div>' : '')) + '</div></section>';
+  $('#topcta').href = open ? '#apply' : '/careers/'; $('#topcta').textContent = open ? 'قدّم دلوقتي' : 'كل الوظايف';
+  rise();
+  if (open) wireForm(j);
+}
+function formHtml(j, N) {
+  return '<div class="formwrap"><div class="fcard"><form id="form" novalidate>' +
+    '<div class="steps" aria-hidden="true">' + STEPS.map(function () { return '<i></i>'; }).join('') + '</div>' +
+    '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    STEPS.map(function (s, i) { return '<fieldset class="step fs" data-step="' + (i + 1) + '" style="border:0;padding:0;margin:0"' + (i ? ' hidden' : '') + '><div><div class="stepl">خطوة ' + AR(i + 1) + ' من ' + AR(N) + '</div><h3>' + esc(s.h) + '</h3></div>' + fields(s.f) + '</fieldset>'; }).join('') +
+    '<datalist id="cities">' + CITIES.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</datalist>' +
+    '<p class="err" id="err" role="alert"></p><div class="nav"><button type="button" class="btn ghost" id="back" hidden>رجوع</button><button type="submit" class="btn" id="next">التالي</button></div></form>' +
+    '<div class="done" id="done" hidden><div class="ic">' + icon('M20 6 9 17l-5-5') + '</div><h3 id="doneT">طلبك وصل!</h3><p id="doneP">هنراجع طلبك، ولو مناسب هنكلمك على واتساب خلال أيام. خليك قريب من موبايلك.</p><a class="btn ghost" href="/careers/">شوف باقي الوظايف</a></div></div>' +
+    '<aside class="aside"><div class="box"><h3><b>⏱</b>التقديم بياخد دقيقتين</h3><p>' + AR(N) + ' خطوات قصيرة. اللي كاتبه بيتحفظ على جهازك لو قفلت الصفحة.</p>' +
+    '<p>' + esc(j.key.tip || 'أهم سؤال هو آخر سؤال. جاوب بأسلوبك إنت، ده اللي بنختار بيه.') + '</p>' +
+    '<p style="margin:0">عندك سؤال؟ <a href="https://wa.me/201204662668" target="_blank" rel="noopener">كلّمنا واتساب</a></p></div></aside></div>';
+}
+
+/* ================= الفورم ================= */
+function normPhone(p) {
+  var d = String(p || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  if (d.length === 11 && d.indexOf('01') === 0) d = '2' + d;
+  if (d.length === 10 && /^1[0125]/.test(d)) d = '20' + d;
+  if (d.length === 10 && d.indexOf('05') === 0) d = '966' + d.slice(1);
+  return d.length < 10 || d.length > 15 ? null : d;
+}
+var MULTI = {};
+function vals() { var o = {}; new FormData(form).forEach(function (v, k) { if (MULTI[k]) (o[k] = o[k] || []).push(v); else o[k] = v; }); return o; }
+function save() { try { var v = vals(); delete v.website; localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+function restore() {
+  try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!v) return;
+    Object.keys(v).forEach(function (k) { var val = v[k];
+      $$('[name="' + k + '"]', form).forEach(function (el) {
+        if (el.type === 'checkbox' || el.type === 'radio') el.checked = Array.isArray(val) ? val.indexOf(el.value) >= 0 : el.value === val;
+        else el.value = val;
+      });
+    }); } catch (e) {}
+}
+function counter(k) { var t = $('#f_' + k), c = $('#cnt_' + k); if (!t || !c) return; var x = STEPS[STEPS.length - 1].f[0]; c.textContent = AR(t.value.trim().length) + ' / ' + AR(x.min) + ' حرف على الأقل'; }
+function show(n, move) {
+  step = n; var N = STEPS.length;
+  $$('.step', form).forEach(function (s) { s.hidden = +s.dataset.step !== n; });
+  $$('.steps i', form).forEach(function (b, i) { b.className = i + 1 < n ? 'done' : i + 1 === n ? 'on' : ''; });
+  $('#back').hidden = n === 1;
+  $('#next').textContent = n === N ? 'ابعت الطلب' : 'التالي';
+  $('#err').textContent = '';
+  if (move) { $('#apply').scrollIntoView({ behavior: 'smooth', block: 'start' }); var f = $('.step[data-step="' + n + '"] .inp, .step[data-step="' + n + '"] input', form); if (f && f.focus) setTimeout(function () { f.focus({ preventScroll: true }); }, 350); }
+}
+function fail(msg, el) { $('#err').textContent = msg; if (el) { if (el.classList && el.classList.contains('inp')) el.classList.add('bad'); if (el.focus) el.focus(); } return false; }
+function check(n) {
+  $$('.inp.bad', form).forEach(function (e) { e.classList.remove('bad'); });
+  var v = vals(), list = STEPS[n - 1].f;
+  for (var i = 0; i < list.length; i++) {
+    var x = list[i]; if (!x.k) continue;
+    var val = v[x.k], el = $('#f_' + x.k), s = typeof val === 'string' ? val.trim() : val;
+    var first = el && (el.matches('.chips') ? el.querySelector('input') : el);
+    if (x.k === 'phone') { if (!normPhone(val)) return fail('رقم الموبايل مش سليم. اكتبه كده: 01xxxxxxxxx', first); continue; }
+    if (x.k === 'age') { var a = +val; if (!a || a < 16 || a > 70) return fail('اكتب سنك', first); continue; }
+    if (x.k === 'email') { if (s && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) return fail('الإيميل مش مكتوب صح', first); continue; }
+    if (x.t === 'agree') { if (x.req && !(el && el.checked)) return fail(x.err || 'لازم توافق', el); continue; }
+    if (x.req && (!s || (Array.isArray(s) && !s.length))) return fail(x.err || (x.t === 'radio' || x.t === 'checks' || x.t === 'select' ? 'اختار: ' : 'اكتب: ') + strip(x.l).replace(/[؟?]$/, ''), first);
+    if (s && x.min && String(s).length < x.min) return fail(x.err || ('اكتب ' + AR(x.min) + ' حروف على الأقل في: ' + strip(x.l)), first);
+    if (s && x.link && !/\S+\.\S+/.test(s)) return fail('اكتب اللينك صح (مثلاً behance.net/اسمك)', first);
+  }
+  return true;
+}
+var EXT = { 'application/pdf': 'pdf', 'application/msword': 'doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+function pick(f) {
+  if (!f) return;
+  var ext = EXT[f.type] || (/\.(pdf|docx?|jpe?g|png|webp)$/i.exec(f.name) || [])[1];
+  if (!ext) { $('#cvName').textContent = 'نوع الملف ده مش مقبول. ارفع PDF أو Word أو صورة'; cvFile = null; return; }
+  if (f.size > 5 * 1024 * 1024) { $('#cvName').textContent = 'الملف أكبر من ٥ ميجا'; cvFile = null; return; }
+  cvFile = f; cvFile._ext = ext.toLowerCase().replace('jpeg', 'jpg');
+  $('#cvName').innerHTML = '<span class="fn"></span>'; $('#cvName .fn').textContent = '✓ ' + f.name;
+}
+function uuid() { return ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, function (c) { return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); }); }
+function wireForm(j) {
+  form = $('#form'); MULTI = {};
+  STEPS.forEach(function (s) { s.f.forEach(function (x) { if (x.t === 'checks') MULTI[x.k] = 1; }); });
+  form.addEventListener('input', function (e) { save(); if (e.target.id === 'f_key_a') counter('key_a'); if (e.target.classList) e.target.classList.remove('bad'); });
+  form.addEventListener('change', save);
+  $('#back').onclick = function () { show(step - 1, true); };
+  form.addEventListener('submit', function (e) { e.preventDefault(); if (!check(step)) return; $('#err').textContent = ''; if (step < STEPS.length) return show(step + 1, true); send(j); });
+  $('#cv').onchange = function () { pick(this.files[0]); };
+  var drop = $('#drop');
+  ['dragover', 'dragenter'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('on'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('on'); if (ev === 'drop') pick(e.dataTransfer.files[0]); }); });
+  restore(); counter('key_a'); show(1, false);
+}
+async function send(j) {
+  var btn = $('#next'); btn.disabled = true; btn.textContent = 'بنبعت…';
+  try {
+    var v = vals(), cvPath = null, answers = [];
+    STEPS.forEach(function (s) { s.f.forEach(function (x) {
+      if (!x.k || x.col || x.skip || x.k === 'key_a' || x.k === 'portfolio' || x.k === 'why' || x.k === 'heard_from') return;
+      var a = v[x.k]; a = Array.isArray(a) ? a.join('، ') : String(a || '').trim();
+      if (a) answers.push({ q: strip(x.l), a: a });
+    }); });
+    if (cvFile) {
+      btn.textContent = 'بنرفع الـ CV…';
+      cvPath = 'cv/' + uuid() + '.' + cvFile._ext;
+      var up = await fetch(C.url + '/storage/v1/object/careers-cv/' + cvPath, { method: 'POST', headers: Object.assign({ 'Content-Type': cvFile.type || 'application/octet-stream', 'x-upsert': 'false' }, hdr), body: cvFile });
+      if (!up.ok) { console.warn('cv upload', up.status); cvPath = null; }
+    }
+    btn.textContent = 'بنبعت…';
+    var p = { job: j.id, name: v.name, phone: v.phone, email: v.email || '', age: v.age, city: v.city, education: v.education || '', english: v.english || '',
+      exp_years: v.exp_years || '', start_when: v.start_when || '', portfolio: v.portfolio || '', key_q: j.key.q, key_a: v.key_a || '',
+      answers: answers, why: v.why || '', heard_from: v.heard_from || '', cv_path: cvPath, website: v.website || '' };
+    var r = await fetch(C.url + '/rest/v1/rpc/careers_apply', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, hdr), body: JSON.stringify({ p: p }) });
+    var out = await r.json().catch(function () { return null; });
+    if (!r.ok) throw new Error(out && out.message || 'error');
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    var first = (v.name || '').trim().split(/\s+/)[0];
+    if (out === 'duplicate') { $('#doneT').textContent = 'طلبك عندنا يا ' + first + ' 👌'; $('#doneP').textContent = 'إنت قدّمت على الوظيفة دي قبل كده بنفس الرقم خلال آخر ٣٠ يوم، وطلبك بيتراجع. هنكلمك على واتساب لو مناسب.'; }
+    else { $('#doneT').textContent = 'طلبك وصل يا ' + first + ' 🎉'; if (cvFile && !cvPath) $('#doneP').textContent = 'طلبك وصل، بس الـ CV مارفعش. ابعته لنا على واتساب ‎+20 120 466 2668، وهنكلمك لو مناسب.'; }
+    form.hidden = true; $('#done').hidden = false; $('#apply').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    console.error(e);
+    var m = String(e && e.message || '');
+    $('#err').textContent = /bad phone/.test(m) ? 'رقم الموبايل مش سليم' : /job closed/.test(m) ? 'التقديم على الوظيفة دي اتقفل. شوف باقي الوظايف.' : /slow down/.test(m) ? 'فيه ضغط على التقديم دلوقتي، جرّب كمان دقيقة' : 'حصلت مشكلة في الإرسال. اتأكد من النت وجرّب تاني، أو كلّمنا واتساب.';
+    btn.disabled = false; btn.textContent = 'ابعت الطلب';
+  }
+}
+
+/* ================= البداية ================= */
+if (JOB) {
+  renderJob(JOB);
+  openP.then(function () { if (!isOpen(JOB.id) && $('#form')) { var s = form && form.hidden === false && step > 1; if (!s) renderJob(JOB); } });
+} else {
+  var t = setTimeout(renderList, 1800);
+  openP.then(function () { clearTimeout(t); renderList(); if (location.hash === '#jobs') $('#jobs').scrollIntoView(); });
+}
+})();
+</script>
+<script src="/assets/track.js?v=1" defer></script>
+</body>
+</html>

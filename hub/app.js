@@ -208,7 +208,7 @@ const NAV = {
 function renderNav() {
   const r = role();
   if (r === 'sales' && !S.viewAs) { location.replace('sales/'); return; }
-  $('#nav').innerHTML = (NAV[r] || []).map(([k, n]) => `<a href="#${k}" class="${S.view === k ? 'on' : ''}">${n}</a>`).join('') + (r === 'manager' && !S.viewAs ? '<a href="sales/">السيلز ↗</a><a href="analytics/">إحصائيات الموقع ↗</a>' : '');
+  $('#nav').innerHTML = (NAV[r] || []).map(([k, n]) => `<a href="#${k}" class="${S.view === k ? 'on' : ''}">${n}</a>`).join('') + (r === 'manager' && !S.viewAs ? '<a href="sales/">السيلز ↗</a><a href="sales/#apps">التوظيف ↗</a><a href="analytics/">إحصائيات الموقع ↗</a>' : '');
   $('#newBtn').hidden = !r || !S.canWrite;
   $('#q').hidden = !r || r === 'client';
   $('#bell').hidden = !r;

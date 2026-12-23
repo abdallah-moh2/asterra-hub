@@ -116,6 +116,8 @@ function makeApi(sb) {
     saveApp: function (id, patch) { return q(sb.from('job_applications').update(patch).eq('id', id)); },
     delApp: async function (a) { if (a.cv_path) { try { await sb.storage.from('careers-cv').remove([a.cv_path]); } catch (e) {} } return q(sb.from('job_applications').delete().eq('id', a.id)); },
     cvUrl: async function (path) { var r = await sb.storage.from('careers-cv').createSignedUrl(path, 600); if (r.error) throw r.error; return r.data.signedUrl; },
+    jobs: function () { return q(sb.from('careers_jobs').select('*').order('sort')); },
+    setJob: function (id, open) { return q(sb.from('careers_jobs').update({ open: open }).eq('id', id)); },
     subscribeApps: function (cb) { sb.channel('apps-live').on('postgres_changes', { event: '*', schema: 'public', table: 'job_applications' }, cb).subscribe(); },
     intakeUrl: function () { var c = window.ASTERRA_CONFIG || {}; return { url: c.url + '/rest/v1/rpc/sales_intake', key: c.anonKey }; }
   };
@@ -128,7 +130,7 @@ async function loadAll() {
   if (S.mgr) jobs.push(S.api.reps(), S.api.settings(), S.api.outs(new Date(Date.now() - 31 * 864e5).toISOString()));
   var r = await Promise.all(jobs);
   S.members = r[0]; S.leads = new Map(r[1].map(function (l) { return [l.id, l]; })); S.reports = r[2]; S.runs = r[3];
-  if (S.mgr) { S.reps = r[4] || []; S.settings = r[5]; S.outs = r[6] || []; try { S.apps = S.api.apps ? await S.api.apps() : []; } catch (e) { S.apps = null; } }
+  if (S.mgr) { S.reps = r[4] || []; S.settings = r[5]; S.outs = r[6] || []; try { S.apps = S.api.apps ? await S.api.apps() : []; S.jobs = S.api.jobs ? await S.api.jobs() : []; } catch (e) { S.apps = null; } }
 }
 var rt = 0;
 function render() { cancelAnimationFrame(rt); rt = requestAnimationFrame(draw); }
@@ -558,57 +560,77 @@ async function saveOutcome(id, k, o) {
    ===================================================================== */
 var AST = { new: 'جديد', contacted: 'اتكلمنا', interview: 'مقابلة', accepted: 'اتقبل', rejected: 'اترفض' };
 var ACLS = { new: 'assigned', contacted: 'follow_up', interview: 'meeting', accepted: 'won', rejected: 'lost' };
+var JOBT = { sales: 'سيلز', designer: 'جرافيك ديزاينر', video: 'مونتير وموشن جرافيك', content: 'كاتب محتوى', social: 'سوشيال ميديا سبيشاليست', ads: 'ميديا باير', photo: 'مصور فوتو وفيديو', web: 'مطوّر مواقع' };
+var jobT = function (id) { var j = (S.jobs || []).find(function (x) { return x.id === id; }); return j ? j.title : JOBT[id] || id || 'سيلز'; };
 var aChip = function (s) { return '<span class="chip st st-' + ACLS[s] + '">' + esc(AST[s] || s) + '</span>'; };
 var first = function (n) { return String(n || '').trim().split(/\s+/)[0] || ''; };
+var aKey = function (a) { return a.key_a || a.pitch || ''; };
+var aJob = function (a) { return a.job || 'sales'; };
 var aWa = function (a, kind) {
-  var me = name(S.uid), f = first(a.name), t = kind === 'accept'
-    ? 'مبروك يا ' + f + '! 🎉 اتقبلت في فريق سيلز ASTERRA ADV.\nأول خطوة: ادخل على asterraadv.com/hub واعمل "حساب جديد"، واكتب اسمك واختار "سيلز"، وابعتلي هنا أول ما تخلص علشان أفعّلك وأبعتلك التدريب.'
-    : kind === 'reject' ? 'أهلاً ' + f + '، شكراً جداً على تقديمك في ASTERRA ADV. للأسف مش هنقدر نكمّل دلوقتي، وهنحتفظ بطلبك لو فيه فرصة مناسبة قدّام. بالتوفيق 🙏'
-    : 'أهلاً ' + f + '، معاك ' + me + ' من ASTERRA ADV بخصوص تقديمك على وظيفة السيلز. ينفع نتكلم ١٠ دقايق النهارده؟ قولّي الوقت اللي يناسبك.';
+  var me = name(S.uid), f = first(a.name), jt = jobT(aJob(a)), t = kind === 'accept'
+    ? (aJob(a) === 'sales'
+      ? 'مبروك يا ' + f + '! 🎉 اتقبلت في فريق سيلز ASTERRA ADV.\nأول خطوة: ادخل على asterraadv.com/hub واعمل "حساب جديد"، واكتب اسمك واختار "سيلز"، وابعتلي هنا أول ما تخلص علشان أفعّلك وأبعتلك التدريب.'
+      : 'مبروك يا ' + f + '! 🎉 اتقبلت في فريق ASTERRA ADV كـ ' + jt + '.\nهكلمك النهارده أو بكرة علشان نتفق على تفاصيل البداية.')
+    : kind === 'reject' ? 'أهلاً ' + f + '، شكراً جداً على تقديمك على وظيفة ' + jt + ' في ASTERRA ADV. للأسف مش هنقدر نكمّل دلوقتي، وهنحتفظ بطلبك لو فيه فرصة مناسبة قدّام. بالتوفيق 🙏'
+    : 'أهلاً ' + f + '، معاك ' + me + ' من ASTERRA ADV بخصوص تقديمك على وظيفة ' + jt + '. ينفع نتكلم ١٠ دقايق النهارده؟ قولّي الوقت اللي يناسبك.';
   return 'https://wa.me/' + (a.phone_norm || '') + '?text=' + encodeURIComponent(t);
 };
+var careersUrl = function (id) { return 'https://asterraadv.com/careers/' + (id ? id + '/' : ''); };
 function vApps() {
   if (S.apps === null) return '<section class="panel"><div class="ph"><h2>المتقدمين</h2></div><p class="note">لازم ملف <b>careers.sql</b> يتشغّل مرة واحدة في Supabase علشان التقديم يشتغل.</p><ol class="steps"><li>افتح <a href="https://supabase.com/dashboard/project/rgcracfaodvtpjabgukd/sql/new" target="_blank" rel="noopener">Supabase ← SQL Editor</a></li><li>افتح <a href="../careers.sql" target="_blank">الملف ده</a> وانسخه كله، والصقه هناك واضغط <b>Run</b></li><li>ارجع اعمل تحديث للصفحة</li></ol></section>';
-  var all = S.apps || [], f = S.af || 'active', q = (S.aq || '').trim().toLowerCase();
-  var cnt = {}; all.forEach(function (a) { cnt[a.status] = (cnt[a.status] || 0) + 1; });
-  var list = all.filter(function (a) {
+  var all = S.apps || [], f = S.af || 'active', jf = S.aj || 'all', q = (S.aq || '').trim().toLowerCase();
+  var inJob = all.filter(function (a) { return jf === 'all' || aJob(a) === jf; });
+  var cnt = {}; inJob.forEach(function (a) { cnt[a.status] = (cnt[a.status] || 0) + 1; });
+  var jc = {}; all.forEach(function (a) { if (['new', 'contacted', 'interview'].indexOf(a.status) >= 0) jc[aJob(a)] = (jc[aJob(a)] || 0) + 1; });
+  var list = inJob.filter(function (a) {
     if (f === 'active' && (a.status === 'rejected' || a.status === 'accepted')) return false;
     if (f !== 'active' && f !== 'all' && a.status !== f) return false;
-    if (q && (a.name + ' ' + a.city + ' ' + a.last_job + ' ' + (a.phone_norm || '')).toLowerCase().indexOf(q) < 0) return false;
+    if (q && (a.name + ' ' + a.city + ' ' + jobT(aJob(a)) + ' ' + (a.phone_norm || '')).toLowerCase().indexOf(q) < 0) return false;
     return true;
   });
-  var tabs = [['active', 'محتاجين متابعة', (cnt.new || 0) + (cnt.contacted || 0) + (cnt.interview || 0)], ['new', 'جديد', cnt.new || 0], ['interview', 'مقابلة', cnt.interview || 0], ['accepted', 'اتقبل', cnt.accepted || 0], ['rejected', 'اترفض', cnt.rejected || 0], ['all', 'الكل', all.length]];
-  return '<section class="panel"><div class="ph"><h2>المتقدمين لوظيفة السيلز</h2><p>من صفحة <a href="/careers/" target="_blank" rel="noopener">asterraadv.com/careers</a></p><span class="sp"></span><button class="btn s ghost" id="cpCareers">انسخ رابط التقديم</button></div>' +
+  var jobs = S.jobs && S.jobs.length ? S.jobs : Object.keys(JOBT).map(function (k) { return { id: k, title: JOBT[k], open: true }; });
+  var tabs = [['active', 'محتاجين متابعة', (cnt.new || 0) + (cnt.contacted || 0) + (cnt.interview || 0)], ['new', 'جديد', cnt.new || 0], ['interview', 'مقابلة', cnt.interview || 0], ['accepted', 'اتقبل', cnt.accepted || 0], ['rejected', 'اترفض', cnt.rejected || 0], ['all', 'الكل', inJob.length]];
+  var nOpen = jobs.filter(function (j) { return j.open; }).length;
+  return '<section class="panel"><div class="ph"><h2>المتقدمين للوظايف</h2><p>من صفحة <a href="/careers/" target="_blank" rel="noopener">asterraadv.com/careers</a></p><span class="sp"></span><button class="btn s ghost" data-cplink="">انسخ رابط كل الوظايف</button></div>' +
+    '<div class="subtabs" style="margin-bottom:10px;flex-wrap:wrap"><button data-aj="all" aria-pressed="' + (jf === 'all') + '">كل الوظايف</button>' + jobs.map(function (j) { return '<button data-aj="' + esc(j.id) + '" aria-pressed="' + (jf === j.id) + '">' + esc(j.title) + (jc[j.id] ? ' <span class="num">' + jc[j.id] + '</span>' : '') + '</button>'; }).join('') + '</div>' +
     '<div class="filters" style="margin-bottom:14px"><div class="subtabs">' + tabs.map(function (t) { return '<button data-af="' + t[0] + '" aria-pressed="' + (f === t[0]) + '">' + t[1] + ' <span class="num">' + t[2] + '</span></button>'; }).join('') + '</div>' +
-    '<input class="inp q" id="aq" placeholder="دوّر بالاسم أو المدينة أو الرقم" value="' + esc(S.aq || '') + '"></div>' +
-    (list.length ? '<div class="cards">' + list.slice(0, 200).map(appCard).join('') + '</div>' : '<p class="empty">' + (all.length ? 'مفيش متقدمين بالفلتر ده.' : 'لسه محدش قدّم. انشر رابط التقديم على صفحاتك.') + '</p>') + '</section>';
+    '<input class="inp q" id="aq" placeholder="دوّر بالاسم أو المدينة أو الوظيفة أو الرقم" value="' + esc(S.aq || '') + '"></div>' +
+    (list.length ? '<div class="cards">' + list.slice(0, 200).map(appCard).join('') + '</div>' : '<p class="empty">' + (all.length ? 'مفيش متقدمين بالفلتر ده.' : 'لسه محدش قدّم. انشر رابط التقديم على صفحاتك.') + '</p>') + '</section>' +
+    '<section class="panel"><div class="ph"><h2>الوظايف المفتوحة</h2><p>' + nOpen + ' من ' + jobs.length + ' مفتوحين للتقديم. اللي تقفلها بتختفي من الصفحة ومحدش يقدر يقدّم عليها.</p></div>' +
+    '<div class="tw"><table class="t"><thead><tr><th>الوظيفة</th><th>التقديم</th><th>محتاجين متابعة</th><th>الرابط</th></tr></thead><tbody>' +
+    jobs.map(function (j) { return '<tr><td><b>' + esc(j.title) + '</b></td><td><span style="display:inline-flex;align-items:center;gap:10px"><label class="sw"><input type="checkbox" data-jobopen="' + esc(j.id) + '"' + (j.open ? ' checked' : '') + ' aria-label="التقديم على ' + esc(j.title) + '"><i></i></label>' + (j.open ? 'مفتوح' : 'مقفول') + '</span></td><td class="n">' + (jc[j.id] || 0) + '</td><td><a href="' + careersUrl(j.id) + '" target="_blank" rel="noopener" dir="ltr">/careers/' + esc(j.id) + '</a> <button class="btn s ghost" data-cplink="' + esc(j.id) + '">انسخ</button></td></tr>'; }).join('') +
+    '</tbody></table></div></section>';
 }
 function stars(a, big) { var r = a.rating || 0, o = ''; for (var i = 1; i <= 5; i++) o += '<button class="star" data-rate="' + i + '" data-aid="' + a.id + '" aria-label="' + i + ' من ٥" style="background:none;border:0;cursor:pointer;padding:0 1px;font-size:' + (big ? 24 : 17) + 'px;color:' + (i <= r ? '#f5b13d' : 'var(--faint)') + '">★</button>'; return '<span>' + o + '</span>'; }
+function pfUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : u ? 'https://' + u : ''; }
 function appCard(a) {
-  var tags = [a.exp_years, a.hours, a.start_when].filter(Boolean).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join(' ') +
-    (a.exp_types || []).map(function (x) { return ' <span class="chip st st-received">' + esc(x) + '</span>'; }).join('');
-  return '<article class="lc"><div class="top1"><div><h3>' + esc(a.name) + '</h3><div class="meta">' + esc([a.age ? a.age + ' سنة' : '', a.city, a.education].filter(Boolean).join(' · ')) + '</div></div>' + aChip(a.status) + '</div>' +
-    '<div style="display:flex;gap:6px;flex-wrap:wrap">' + tags + '</div>' +
-    (a.pitch ? '<div class="lastnote">“' + esc(a.pitch.length > 220 ? a.pitch.slice(0, 220) + '…' : a.pitch) + '”</div>' : '') +
+  var k = aKey(a), tags = [a.exp_years, a.start_when].filter(Boolean).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join(' ');
+  return '<article class="lc"><div class="top1"><div><h3>' + esc(a.name) + '</h3><div class="meta">' + esc([a.age ? a.age + ' سنة' : '', a.city].filter(Boolean).join(' · ')) + '</div></div>' + aChip(a.status) + '</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip st st-received">' + esc(jobT(aJob(a))) + '</span> ' + tags + '</div>' +
+    (k ? '<div class="lastnote">“' + esc(k.length > 220 ? k.slice(0, 220) + '…' : k) + '”</div>' : '') +
     '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between">' + stars(a) + '<span class="note">' + ago(a.created_at) + '</span></div>' +
-    '<div class="acts"><a class="btn s" target="_blank" rel="noopener" href="' + aWa(a) + '" data-contacted="' + a.id + '">واتساب</a><a class="btn s ghost" href="tel:+' + esc(a.phone_norm) + '">اتصال</a>' +
+    '<div class="acts"><a class="btn s" target="_blank" rel="noopener" href="' + aWa(a) + '" data-contacted="' + a.id + '">واتساب</a>' +
+    (a.portfolio ? '<a class="btn s ghost" href="' + esc(pfUrl(a.portfolio)) + '" target="_blank" rel="noopener noreferrer">الشغل ↗</a>' : '<a class="btn s ghost" href="tel:+' + esc(a.phone_norm) + '">اتصال</a>') +
     (a.cv_path ? '<button class="btn s ghost" data-cv="' + esc(a.cv_path) + '">الـ CV</button>' : '') + '<button class="btn s ghost" data-app="' + a.id + '">التفاصيل</button></div></article>';
 }
 function showApp(id) {
   var a = (S.apps || []).find(function (x) { return x.id === id; }); if (!a) return;
   S.openApp = id;
-  var yn = function (v) { return v === true ? 'أيوه' : v === false ? 'لأ' : ''; };
+  var ans = Array.isArray(a.answers) ? a.answers : [];
   openDrawer('<div class="ph" style="margin:0"><h3>' + esc(a.name) + '</h3><span class="sp"></span><button class="ib" data-close aria-label="قفل">✕</button></div>' +
-    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + aChip(a.status) + stars(a, true) + '<span class="note">قدّم ' + ago(a.created_at) + '</span></div>' +
-    '<div class="acts"><a class="btn s" target="_blank" rel="noopener" href="' + aWa(a) + '" data-contacted="' + a.id + '">واتساب</a><a class="btn s ghost" href="tel:+' + esc(a.phone_norm) + '">اتصال</a>' + (a.cv_path ? '<button class="btn s ghost" data-cv="' + esc(a.cv_path) + '">افتح الـ CV</button>' : '') + '</div>' +
+    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="chip st st-received">' + esc(jobT(aJob(a))) + '</span>' + aChip(a.status) + stars(a, true) + '<span class="note">قدّم ' + ago(a.created_at) + '</span></div>' +
+    '<div class="acts"><a class="btn s" target="_blank" rel="noopener" href="' + aWa(a) + '" data-contacted="' + a.id + '">واتساب</a><a class="btn s ghost" href="tel:+' + esc(a.phone_norm) + '">اتصال</a>' +
+    (a.portfolio ? '<a class="btn s ghost" href="' + esc(pfUrl(a.portfolio)) + '" target="_blank" rel="noopener noreferrer">افتح شغله ↗</a>' : '') + (a.cv_path ? '<button class="btn s ghost" data-cv="' + esc(a.cv_path) + '">افتح الـ CV</button>' : '') + '</div>' +
     '<dl class="kvs"><dt>الموبايل</dt><dd dir="ltr" style="text-align:end">' + esc(a.phone) + '</dd>' + kv('الإيميل', a.email) + kv('السن', a.age) + kv('المحافظة', a.city) + kv('المؤهل', a.education) + kv('الإنجليزي', a.english) +
-      kv('الخبرة', a.exp_years) + kv('اشتغل في', (a.exp_types || []).join('، ')) + kv('آخر شغلانة', a.last_job) + kv('الساعات', a.hours) + kv('الأوقات', (a.times || []).join('، ')) + kv('يبدأ', a.start_when) +
-      kv('لابتوب', yn(a.has_laptop)) + kv('نت ثابت', yn(a.has_internet)) + kv('عرفنا منين', a.heard_from) + '</dl>' +
-    '<div class="f"><label>أول كلامه مع الدكتور</label><div class="lastnote" style="color:var(--ink);white-space:pre-wrap">' + esc(a.pitch || '—') + '</div></div>' +
+      kv('الخبرة', a.exp_years) + kv('يبدأ', a.start_when) +
+      ans.map(function (x) { return kv(esc(x.q), x.a); }).join('') +
+      (a.portfolio ? '<dt>الشغل</dt><dd dir="ltr" style="text-align:end;word-break:break-all"><a href="' + esc(pfUrl(a.portfolio)) + '" target="_blank" rel="noopener noreferrer">' + esc(a.portfolio) + '</a></dd>' : '') +
+      kv('عرفنا منين', a.heard_from) + '</dl>' +
+    '<div class="f"><label>' + esc(a.key_q || 'أول كلامه مع الدكتور') + '</label><div class="lastnote" style="color:var(--ink);white-space:pre-wrap">' + esc(aKey(a) || '—') + '</div></div>' +
     (a.why ? '<div class="f"><label>ليه عاوز يشتغل معانا</label><div class="lastnote" style="color:var(--ink);white-space:pre-wrap">' + esc(a.why) + '</div></div>' : '') +
     '<div class="f"><label for="aSt">الحالة</label><select class="sel" id="aSt">' + Object.keys(AST).map(function (k) { return '<option value="' + k + '"' + (a.status === k ? ' selected' : '') + '>' + AST[k] + '</option>'; }).join('') + '</select></div>' +
     '<div class="f"><label for="aNotes">ملاحظاتك</label><textarea class="inp" id="aNotes" maxlength="3000" placeholder="انطباعك من المكالمة أو المقابلة">' + esc(a.notes || '') + '</textarea><button class="btn s ghost" id="aSaveNotes">احفظ الملاحظات</button></div>' +
-    '<div class="acts"><button class="btn ok" data-accept="' + a.id + '">اقبله وابعتله خطوات التسجيل</button><button class="btn ghost" data-reject="' + a.id + '">ارفضه</button></div>' +
+    '<div class="acts"><button class="btn ok" data-accept="' + a.id + '">' + (aJob(a) === 'sales' ? 'اقبله وابعتله خطوات التسجيل' : 'اقبله وابعتله رسالة') + '</button><button class="btn ghost" data-reject="' + a.id + '">ارفضه</button></div>' +
     '<button class="btn s bad" data-delapp="' + a.id + '" style="justify-self:start">امسح الطلب</button>');
 }
 async function setApp(id, patch, msg) {
@@ -621,6 +643,8 @@ async function setApp(id, patch, msg) {
 document.addEventListener('click', async function (e) {
   var t = e.target, b;
   if ((b = t.closest('[data-af]'))) { S.af = b.dataset.af; render(); return; }
+  if ((b = t.closest('[data-aj]'))) { S.aj = b.dataset.aj; render(); return; }
+  if ((b = t.closest('[data-cplink]'))) { var lk = careersUrl(b.dataset.cplink); try { await navigator.clipboard.writeText(lk); toast('اتنسخ: ' + lk.replace('https://', ''), 'ok'); } catch (x) { toast(lk.replace('https://', '')); } return; }
   if ((b = t.closest('[data-app]'))) { showApp(b.dataset.app); return; }
   if ((b = t.closest('[data-rate]'))) { var r = +b.dataset.rate, ap = (S.apps || []).find(function (x) { return x.id === b.dataset.aid; }); await run(null, function () { return setApp(b.dataset.aid, { rating: ap && ap.rating === r ? null : r }); }); return; }
   if ((b = t.closest('[data-cv]'))) { var w = window.open('', '_blank'); await run(b, async function () { var u = await S.api.cvUrl(b.dataset.cv); if (w) w.location = u; else location.href = u; }); return; }
@@ -629,9 +653,9 @@ document.addEventListener('click', async function (e) {
   if ((b = t.closest('[data-reject]'))) { var ra = (S.apps || []).find(function (x) { return x.id === b.dataset.reject; }); if (!await confirmAsk('ترفض ' + ra.name + '؟ هيفتحلك واتساب برسالة اعتذار مهذبة تبعتها لو حابب.')) return; window.open(aWa(ra, 'reject'), '_blank'); await run(null, function () { return setApp(ra.id, { status: 'rejected' }, 'اتسجل إنه اترفض'); }); return; }
   if ((b = t.closest('[data-delapp]'))) { var da = (S.apps || []).find(function (x) { return x.id === b.dataset.delapp; }); if (!await confirmAsk('تمسح طلب ' + da.name + ' والـ CV بتاعه نهائي؟')) return; await run(b, async function () { await S.api.delApp(da); S.apps = S.apps.filter(function (x) { return x.id !== da.id; }); closeDrawer(); toast('اتمسح'); render(); }); return; }
   if (t.id === 'aSaveNotes') { await run(t, function () { return setApp(S.openApp, { notes: $('#aNotes').value }, 'اتحفظت'); }); return; }
-  if (t.id === 'cpCareers') { try { await navigator.clipboard.writeText('https://asterraadv.com/careers/'); toast('اتنسخ الرابط', 'ok'); } catch (x) { toast('asterraadv.com/careers'); } return; }
 });
-document.addEventListener('change', async function (e) { if (e.target.id === 'aSt') { var v = e.target.value; await run(null, function () { return setApp(S.openApp, { status: v }, 'اتغيرت لـ ' + AST[v]); }); } });
+document.addEventListener('change', async function (e) { if (e.target.dataset && e.target.dataset.jobopen) { var jid = e.target.dataset.jobopen, op = e.target.checked; await run(null, async function () { try { await S.api.setJob(jid, op); S.jobs = (S.jobs || []).map(function (j) { return j.id === jid ? Object.assign({}, j, { open: op }) : j; }); toast(jobT(jid) + ': التقديم ' + (op ? 'اتفتح' : 'اتقفل'), 'ok'); } finally { render(); } }); return; }
+  if (e.target.id === 'aSt') { var v = e.target.value; await run(null, function () { return setApp(S.openApp, { status: v }, 'اتغيرت لـ ' + AST[v]); }); } });
 document.addEventListener('input', function (e) { if (e.target.id === 'aq') { S.aq = e.target.value; clearTimeout(S.aqt); S.aqt = setTimeout(render, 150); } });
 
 /* ---------- events ---------- */
@@ -755,7 +779,8 @@ async function boot() {
     try { await S.api.rpc('sales_distribute', { p_manual: false }); } catch (e) { if (/sales_|function|schema cache|does not exist/.test(String(e && e.message))) throw e; }
     await loadAll();
     var saved = store('ast-sales-tab'), tabs = (S.mgr ? MTABS : RTABS).map(function (t) { return t[0]; });
-    S.tab = tabs.indexOf(saved) >= 0 ? saved : tabs[0];
+    var hashTab = (location.hash || '').slice(1);
+    S.tab = tabs.indexOf(hashTab) >= 0 ? hashTab : tabs.indexOf(saved) >= 0 ? saved : tabs[0];
     if (!S.mgr) { try { S.waTpl = await S.api.rpc('sales_wa_template'); } catch (e) {} }
     $('#loading').hidden = true; $('#gate').hidden = true; $('#app').hidden = false;
     render();
