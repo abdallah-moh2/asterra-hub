@@ -207,7 +207,7 @@ function vOverview() {
     '<section class="grid g-kpi">' +
       kpi('في المخزن', fmt(pool), 'مستنية تتوزع', true) +
       kpi('اتوزع النهارده', fmt(tdy.length), 'على ' + withToday + ' سيلز') +
-      kpi('أكدوا الاستلام', conf + ' <small style="font-size:.55em;color:var(--mut)">من ' + withToday + '</small>', withToday && conf < withToday ? 'فيه ناس لسه مأكدتش' : 'تمام') +
+      kpi('أكدوا الاستلام', conf + ' <small style="font-size:.55em;color:var(--mut)">من ' + withToday + '</small>', !withToday ? 'مفيش توزيع النهارده لسه' : conf < withToday ? 'فيه ناس لسه مأكدتش' : 'الكل أكد ✓') +
       kpi('اتشغل النهارده', fmt(worked) + ' <small style="font-size:.55em;color:var(--mut)">من ' + fmt(tdy.length) + '</small>', tdy.length ? Math.round(worked / tdy.length * 100) + '% من داتا النهارده' : '—') +
       kpi('صفقات الشهر', fmt(wonM.length), fmt(wonM.reduce(function (a, l) { return a + (+l.deal_value || 0); }, 0)) + ' ج') +
       kpi('معدل القفل', handled30 ? (Math.round(won30 / handled30 * 1000) / 10) + '%' : '—', 'آخر ٣٠ يوم') +
@@ -225,7 +225,7 @@ function vOverview() {
 function mini(l, v) { return '<div class="panel" style="padding:10px 12px;box-shadow:none;background:var(--bg2)"><div class="note">' + l + '</div><div class="kv" style="font-size:20px;font-weight:600">' + fmt(v || 0) + '</div></div>'; }
 function kpi(l, v, d, hero) { return '<div class="panel kpi' + (hero ? ' hero' : '') + '"><span class="kl">' + l + '</span><span class="kv">' + v + '</span><span class="kd">' + d + '</span></div>'; }
 function bars(items, f) {
-  if (!items.length) return '<p class="empty">لسه مفيش بيانات.</p>';
+  if (!items.length || !items.some(function (i) { return i.v; })) return '<p class="empty">لسه مفيش بيانات.</p>';
   var max = Math.max.apply(null, items.map(function (i) { return i.v; })) || 1;
   return '<div class="bars">' + items.map(function (i) { return '<div class="bar1"><span>' + esc(i.l) + '</span><span class="bt"><span class="bf" style="width:' + (i.v / max * 78) + '%"></span><span class="bv">' + (f ? f(i) : fmt(i.v)) + '</span></span></div>'; }).join('') + '</div>';
 }
